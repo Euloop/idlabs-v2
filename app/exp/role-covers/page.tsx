@@ -13,7 +13,7 @@ import './covers.css';
 /* /exp/role-covers (2026-11-28): covers for the three role pages in a scientific register — in place of the
    flowers. Each candidate at the cover's real size (rail to rail, ed.css .ed-cover) with the role's title under
    it, as on the page. Public-domain plates and photographs (Wikimedia Commons), dithered as the clips are
-   (DitherClip): Muybridge's gallop as a clip from its 11 frames; Leonardo, Darwin, Cajal and the thinkers'
+   (DitherClip): Leonardo, Darwin, Cajal and the thinkers'
    portraits as stills; the user's clips (Pinterest: the graph, the petri dish, the formulas) inverted to ink on
    paper; baked by scripts/bake-careers-science.py. */
 
@@ -29,14 +29,11 @@ const ROLES: { title: string; cands: Cand[] }[] = [
   {
     title: 'Creative Director',
     cands: [
-      { id: 'A', plate: '/assets/careers/covers/muybridge.webm', note: 'Eadweard Muybridge, The Horse in Motion (1878) — the first study of motion on film; its 11 frames as a clip' },
-      { id: 'B', plate: '/assets/careers/covers/muybridge-strip.webm', note: 'Muybridge — three frames side by side, each a third of the stride on' },
-      { id: 'C', plate: '/assets/careers/covers/train.webm', tone: PT, note: 'The Lumière brothers, The Arrival of a Train at La Ciotat (1895) — the first audience; its first 20 s' },
-      { id: 'D', plate: '/assets/careers/covers/vitruvian.png', note: 'Leonardo da Vinci, Vitruvian Man (c. 1490) — proportion, the figure in its circle and square' },
-      { id: 'E', plate: '/assets/careers/covers/cd-lights.png', tone: PT, note: 'Your image: a lighting kit — umbrella, softboxes, panels on stands' },
-      { id: 'F', plate: '/assets/careers/covers/cd-reader.png', tone: PT, note: 'Your image: a reader behind a red book, cross-legged in a chair' },
-      { id: 'G', plate: '/assets/careers/covers/cd-director.png', tone: PT, note: 'Your image: the director’s chair, from behind, the monitor ahead' },
-      { id: 'H', plate: '/assets/careers/covers/cd-studio.png', tone: PT, note: 'Your image: a white studio, the lighting rig over the backdrop' },
+      { id: 'A', plate: '/assets/careers/covers/vitruvian.png', note: 'Leonardo da Vinci, Vitruvian Man (c. 1490) — proportion, the figure in its circle and square' },
+      { id: 'B', plate: '/assets/careers/covers/cd-lights.png', tone: PT, note: 'Your image: a lighting kit — umbrella, softboxes, panels on stands' },
+      { id: 'C', plate: '/assets/careers/covers/cd-reader.png', tone: PT, note: 'Your image: a reader behind a red book, cross-legged in a chair' },
+      { id: 'D', plate: '/assets/careers/covers/cd-director.png', tone: PT, note: 'Your image: the director’s chair, from behind, the monitor ahead' },
+      { id: 'E', plate: '/assets/careers/covers/cd-studio.png', tone: PT, note: 'Your image: a white studio, the lighting rig over the backdrop' },
     ],
   },
   {
