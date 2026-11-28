@@ -6,7 +6,8 @@ import { useEffect, useRef } from 'react';
    flower cards (the reference, 2026-11-27). The clips are baked beforehand to a grey tone map
    (public/assets/careers/clips: cropped 4:5, the ground keyed to white, 0 ink .. 1 paper), so this
    only dithers. It breathes slowly and pushes in while its card is hovered (`active`). Plays only
-   while on screen; one still frame for reduced motion. */
+   while on screen; one still frame for reduced motion. A still (.png/.jpg/.webp, a tone map as the clips)
+   is dithered the same way, uploaded once, and breathes as the clips do (/exp/role-covers, 2026-11-28). */
 
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 
@@ -76,8 +77,10 @@ export default function DitherClip({ src, focus = [0.5, 0.5], tone = [0, 1], rat
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
+    const still = /\.(png|jpe?g|webp)(\?|$)/i.test(src);
+    const image = still ? new Image() : null;
     const video = document.createElement('video');
-    video.src = src; video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
+    if (!still) video.src = src; video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
     video.defaultPlaybackRate = rate; video.playbackRate = rate;
     video.crossOrigin = 'anonymous';
 
@@ -99,12 +102,12 @@ export default function DitherClip({ src, focus = [0.5, 0.5], tone = [0, 1], rat
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       push += ((activeRef.current ? 1 : 0) - push) * (1 - Math.exp(-dt * 3));
       const breathe = reduce ? 0 : 0.5 - 0.5 * Math.cos(((now - t0) / 1000) * (Math.PI * 2 / 14));
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+      if (!still) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
       gl.uniform1f(uZoom, 1 + 0.06 * breathe + 0.14 * push);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
     const loop = (now: number) => { draw(now); raf = requestAnimationFrame(loop); };
-    const start = () => { if (raf || !ready || reduce) return; video.play().catch(() => {}); last = performance.now(); raf = requestAnimationFrame(loop); };
+    const start = () => { if (raf || !ready || reduce) return; if (!still) video.play().catch(() => {}); last = performance.now(); raf = requestAnimationFrame(loop); };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; video.pause(); };
 
     gl.uniform2f(uFocus, focus[0], focus[1]);
@@ -112,7 +115,16 @@ export default function DitherClip({ src, focus = [0.5, 0.5], tone = [0, 1], rat
     gl.uniform2f(uTone, tone[0], tone[1]);
     size();
 
-    video.addEventListener('loadeddata', () => {
+    if (image) {
+      image.crossOrigin = 'anonymous';
+      image.onload = () => {
+        ready = true;
+        gl.uniform2f(uVid, image.naturalWidth, image.naturalHeight);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+        draw(performance.now()); if (visible) start();
+      };
+      image.src = src;
+    } else video.addEventListener('loadeddata', () => {
       ready = true;
       gl.uniform2f(uVid, video.videoWidth, video.videoHeight);
       if (reduce) { video.currentTime = video.duration * 0.4; video.addEventListener('seeked', () => draw(performance.now()), { once: true }); }
@@ -124,7 +136,11 @@ export default function DitherClip({ src, focus = [0.5, 0.5], tone = [0, 1], rat
     const ro = new ResizeObserver(() => { size(); draw(performance.now()); });
     ro.observe(canvas);
 
-    return () => { stop(); io.disconnect(); ro.disconnect(); video.removeAttribute('src'); video.load(); };
+    return () => { stop(); io.disconnect(); ro.disconnect(); video.removeAttribute('src'); video.load(); 
+      // the context freed once the canvas has left the page (a browser keeps only ~16); not when the effect
+      // only re-runs on the same canvas (React's dev double run), which would leave it lost
+      setTimeout(() => { if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext(); }, 0);
+    };
   }, [src, focus[0], focus[1], ink[0], ink[1], ink[2], tone[0], tone[1], rate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={canvasRef} className="dc-canvas" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} />;

@@ -10,7 +10,8 @@ import '../legal/legal.css';
 import './careers.css';
 
 /* The /careers page's body, shared by /careers (the cards small, within the 512px column: clip, name, View role)
-   and /exp/careers (the cards large, 1000px wide, with a line each). */
+   and /exp/careers (the cards large, 1000px wide, with a line each); /exp/careers-clips puts its own section (`open`)
+   in place of the roles. */
 
 // the pitch's figures in ink within its grey
 function mark(text: string): ReactNode[] {
@@ -18,7 +19,7 @@ function mark(text: string): ReactNode[] {
   return text.split(re).map((part, i) => (MARKS.includes(part) ? <b key={i}>{part}</b> : part));
 }
 
-export default function CareersPage({ cards = 'large' }: { cards?: 'large' | 'small' }) {
+export default function CareersPage({ cards = 'large', open }: { cards?: 'large' | 'small'; open?: ReactNode }) {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.theme='light'" }} />
@@ -45,9 +46,12 @@ export default function CareersPage({ cards = 'large' }: { cards?: 'large' | 'sm
           {PITCH.map((p, i) => <p key={i}>{mark(p)}</p>)}
         </section>
 
-        <section className={`cr-open cr-open--${cards}`} aria-label="Open roles">
-          <RoleCards size={cards} />
-        </section>
+        {/* the roles, or a page's own section in their place */}
+        {open ?? (
+          <section className={`cr-open cr-open--${cards}`} aria-label="Open roles">
+            <RoleCards size={cards} />
+          </section>
+        )}
       </main>
       <SiteFooter layout="fib" />
       <SiteChrome />

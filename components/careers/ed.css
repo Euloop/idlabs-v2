@@ -186,3 +186,79 @@ html.ed-lb-open { overflow: hidden; }
   .ed-hero { padding: 48px 0 40px; gap: 36px; }
   .ed-body { padding-top: 8px; }
 }
+
+/* ── the reading type (/exp/careers-type, 2026-11-28): minimal. The text in Inter 16px, sentence case, one
+   ink; nothing set apart by rules, boxes, highlights or quote lines — the lines the posting sets apart
+   are plain paragraphs in black. Season Mix only for the title (32px) and the step heads (20px); Plex
+   Mono 12px only for the buttons and the back link. Lists as plain lists; the images on a hairline. */
+.ed-read .ed-article p, .ed-read .ed-article li {
+  font-family: var(--sans); font-size: 16px; line-height: 1.65; letter-spacing: -0.006em; text-transform: none;
+  font-feature-settings: 'cv11'; color: #444;
+}
+.ed-read .ed-part { gap: 20px; padding-bottom: 96px; }
+.ed-read .ed-part-h { border-top: 0; padding-top: 0; margin-bottom: 8px; }
+.ed-read .ed-part-n { display: none; }
+.ed-read .ed-ch { gap: 20px; padding-top: 48px; }
+.ed-read .ed-ch:first-of-type { padding-top: 8px; }
+
+/* no highlights: bold, quotes and italics are the text's own ink */
+.ed-read .ed-article strong, .ed-read .ed-quote { background: none; color: inherit; padding: 0; font-weight: 400; }
+.ed-read .ed-article em { font-style: normal; color: inherit; }
+.ed-read .ed-lead { color: inherit; }
+
+/* the lines the posting sets apart: plain paragraphs, in black */
+.ed-read .ed-article .ed-beat, .ed-read .ed-article .ed-beat-sm, .ed-read .ed-article .ed-aha,
+.ed-read .ed-article .ed-close, .ed-read .ed-article .ed-lede {
+  font-family: var(--sans); font-size: 16px; line-height: 1.65; letter-spacing: -0.006em;
+  color: var(--black); margin: 0; padding: 0; border: 0; text-wrap: pretty;
+}
+.ed-read .ed-aha br { display: none; }
+.ed-read .ed-aha strong { white-space: normal; }
+.ed-read .ed-band { margin: 0; padding: 0; border: 0; }
+.ed-read .ed-band-in { gap: 20px; }
+.ed-read .ed-band-big { display: inline; margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
+
+/* lists: plain, no rules; numbers and dashes pale in the text's face */
+.ed-read .ed-qs, .ed-read .ed-board, .ed-read .ed-shots, .ed-read .ed-check ul { border-top: 0; }
+.ed-read .ed-qs, .ed-read .ed-steps, .ed-read .ed-board, .ed-read .ed-shots { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.ed-read .ed-qs li, .ed-read .ed-board > li, .ed-read .ed-shots li, .ed-read .ed-steps > li {
+  display: block; position: relative; padding: 0 0 0 28px; border: 0;
+}
+.ed-read .ed-qs li::before { content: '–'; top: 0; width: auto; height: auto; background: none; color: var(--pale); }
+.ed-read .ed-steps > li::before, .ed-read .ed-board > li::before, .ed-read .ed-shots li::before {
+  position: absolute; left: 0; top: 0; font: inherit; letter-spacing: 0; color: #b0b0b0;
+}
+.ed-read .ed-steps > li::before { content: counter(ed) '.'; }
+.ed-read .ed-board > li::before { content: counter(bd) '.'; }
+.ed-read .ed-shots li::before { content: counter(sh) '.'; }
+
+.ed-read .ed-ex { display: flex; flex-direction: column; gap: 8px; }
+.ed-read .ed-ex li { padding: 0; border: 0; font-family: var(--sans); font-size: 16px; letter-spacing: -0.006em; }
+.ed-read .ed-ex li span { display: none; }
+
+/* the checklist: the box and the line, no rules */
+.ed-read .ed-article .ed-aside { color: var(--quiet); }
+.ed-read .ed-check li { border: 0; }
+.ed-read .ed-check label { grid-template-columns: 28px 1fr; padding: 6px 0; }
+.ed-read .ed-box { margin-top: 0.55em; width: 9px; height: 9px; border-color: #9a9a9a; }
+
+/* the end: the title over the buttons, no rule */
+.ed-read .ed-end-title { border-top: 0; padding-top: 0; }
+
+/* ── headings and body (.ed-plain, the role pages since 2026-11-28): two styles only —
+   Season Mix 32px for the title and the part heads; everything else in the body's Plex Mono 12px caps and
+   ink: the step heads (the number pale) and the lines the text sets apart (beats, aha, band, close, lede:
+   plain paragraphs). */
+.ed-plain .ed-ch-h,
+.ed-plain .ed-article .ed-beat, .ed-plain .ed-article .ed-beat-sm, .ed-plain .ed-article .ed-aha,
+.ed-plain .ed-article .ed-close, .ed-plain .ed-article .ed-lede, .ed-plain .ed-band-big, .ed-plain .ed-ex li {
+  font-family: var(--mono); font-size: 12px; line-height: 1.7; letter-spacing: 0.01em; text-transform: uppercase;
+  text-wrap: pretty; color: var(--ink);
+}
+.ed-plain .ed-ch-h { margin: 0; }
+.ed-plain .ed-article .ed-beat, .ed-plain .ed-article .ed-beat-sm, .ed-plain .ed-article .ed-aha,
+.ed-plain .ed-article .ed-lede { margin: 0; }
+.ed-plain .ed-article .ed-close { margin-top: 16px; }
+.ed-plain .ed-aha br { display: none; }
+.ed-plain .ed-aha strong { white-space: normal; padding: 2px 3px; }
+.ed-plain .ed-band-big { display: inline; margin: 0; }

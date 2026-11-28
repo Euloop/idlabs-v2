@@ -16,6 +16,12 @@ import './ed.css';
    EdPart sections, word for word from its posting); the title and the ways to apply again; the footer.
    Styles: ed.css. */
 
+// the text's type: 'plain' (the live pages since 2026-11-28: two styles only — Season Mix for the title and
+// the part heads, the rest, step heads and the lines set apart included, in the body's 12px Plex Mono caps and
+// ink; ed.css .ed-plain), 'mono' (/exp/roles-v1: the first treatment, the step heads and the lines set apart
+// in Season Mix 20/32px) or 'reading' (/exp/careers-type: the body in Inter 16px, sentence case; ed.css .ed-read)
+export type EdType = 'mono' | 'reading' | 'plain';
+
 export type Cover = { src: string; focus?: [number, number]; tone?: [number, number] };
 
 const INK: [number, number, number] = [0.36, 0.36, 0.36]; // a soft grey: the covers stay light
@@ -86,9 +92,9 @@ export function EdChecklist({ note, items }: { note: ReactNode; items: ReactNode
   );
 }
 
-export default function EdRole({ title, cover, children }: { title: string; cover: Cover; children: ReactNode }) {
+export default function EdRole({ title, cover, type = 'plain', apply = true, children }: { title: string; cover: Cover; type?: EdType; apply?: boolean; children: ReactNode }) {
   return (
-    <div className="ed">
+    <div className={type === 'mono' ? 'ed' : `ed ed-${type === 'reading' ? 'read' : 'plain'}`}>
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.theme='light'" }} />
       <span className="s2-flow" hidden />
       <HtmlMark name="s2" />
@@ -109,7 +115,7 @@ export default function EdRole({ title, cover, children }: { title: string; cove
         <div className="ed-hero-text">
           <a className="ed-back" href="/careers"><span aria-hidden="true">←</span> Careers</a>
           <h1 className="ed-title"><span>{title}</span><span className="ed-pale">at Identity Labs</span></h1>
-          <Ctas title={title} />
+          {apply && <Ctas title={title} />}
         </div>
       </header>
 
@@ -117,10 +123,12 @@ export default function EdRole({ title, cover, children }: { title: string; cove
         <article className="ed-article">{children}</article>
       </div>
 
-      <section className="ed-end" aria-label="Apply">
-        <p className="ed-end-title">{title}<span className="ed-pale">at Identity Labs</span></p>
-        <Ctas title={title} solid />
-      </section>
+      {apply && (
+        <section className="ed-end" aria-label="Apply">
+          <p className="ed-end-title">{title}<span className="ed-pale">at Identity Labs</span></p>
+          <Ctas title={title} solid />
+        </section>
+      )}
       <EdLightbox />
       <SiteFooter layout="fib" />
       <SiteChrome />

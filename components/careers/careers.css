@@ -200,3 +200,141 @@
   .cr-head { margin-bottom: 40px; }
   .cr-pitch { gap: 16px; margin-bottom: 56px; }
 }
+
+/* /exp/careers-clips: four clip ideas a role, each the small card at its /careers size (the column's three-up
+   width, ~163px), so the section breaks out of the column to four of them; a row per role, its name above. */
+.cv { width: min(688px, 100vw - 64px); margin-inline: calc(50% - min(344px, 50vw - 32px)); }
+.cv-role + .cv-role { margin-top: 64px; }
+.lg .cv-head {
+  margin: 0 0 16px; font-family: var(--mono); font-weight: 400; font-size: 11px; line-height: 1.4;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--lg-ink);
+}
+.rc--small .cv-list { grid-template-columns: repeat(4, 1fr); }
+.lg .cv-label {
+  margin: 0 0 8px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lg-quiet);
+}
+.cv-label span { color: var(--lg-ink); }
+.cv-near { width: 100%; height: 100%; }
+@media (max-width: 720px) { .rc--small .cv-list { grid-template-columns: 1fr 1fr; } }
+
+/* /exp/careers-clips, below the clips: the same ideas as outline drawings (LineCards). One ink line (1px at the
+   card's size), drawn in when on screen: every stroke is pathLength 1, so one dash rule draws them all. */
+.lc { margin-top: 96px; }
+.lg .lc-intro {
+  margin: 0 0 40px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lg-quiet);
+}
+.lc-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lc-svg * {
+  fill: none; stroke: var(--lg-ink); stroke-width: 0.85; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1800ms cubic-bezier(.4, 0, .2, 1);
+}
+.lc-svg g { stroke-dasharray: none; stroke-dashoffset: 0; }
+.lc-svg .lc-thin { stroke-width: 0.6; }
+.lc-svg .lc-solid { fill: #fff; }
+.lc-svg .lc-fill { fill: var(--lg-ink); stroke: none; opacity: 0; transition: opacity 800ms 1200ms ease; }
+.lc-svg .lc-dash { stroke-dasharray: 0.02 0.03; stroke-dashoffset: 0; opacity: 0; transition: opacity 900ms 900ms ease; }
+.lc-svg.is-in * { stroke-dashoffset: 0; }
+.lc-svg.is-in .lc-fill, .lc-svg.is-in .lc-dash { opacity: 1; }
+.lc-svg .lc-write { transition-duration: 2600ms; transition-delay: 600ms; }
+
+/* the few that move: the clapper's arm open, clapping shut on hover; the letter rising out of its envelope; the
+   reels turning once drawn; the seedling swaying; the pencil sketching; the megaphone's waves */
+.lc-arm { transform-origin: 22px 69px; transform: rotate(-16deg); transition: transform 220ms cubic-bezier(.5, 0, .9, .4); }
+.rc-card:hover .lc-arm { transform: rotate(0deg); }
+.lc-letter { transition: transform 700ms cubic-bezier(.2, .7, .2, 1); }
+.rc-card:hover .lc-letter { transform: translateY(-12px); }
+.lc-svg.is-in .lc-reel { animation: lc-spin 9s linear infinite; }
+@keyframes lc-spin { to { transform: rotate(360deg); } }
+.rc-card:hover .lc-sway { animation: lc-sway 2.4s ease-in-out infinite; }
+@keyframes lc-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(3deg); } 70% { transform: rotate(-2.5deg); } }
+.lc-pencil { transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
+.rc-card:hover .lc-pencil { transform: translate(-6px, -3px); }
+.rc-card:hover .lc-waves { animation: lc-pulse 1.2s ease-in-out infinite; }
+@keyframes lc-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {
+  .lc-svg * { transition: none !important; animation: none !important; stroke-dashoffset: 0; }
+  .lc-svg .lc-fill, .lc-svg .lc-dash { opacity: 1; }
+}
+
+/* /exp/careers-clips, the third set: the roles as machined metal cards hung from a wire (HangingCards). The
+   face is brushed metal (metal.ts, a canvas); the text and drawing engraved into it: a darker grey with a light
+   lip below and a dark one above. After the Aviator and Revolut metal cards. */
+.hc { margin-top: 112px; }
+.hc-stage { position: relative; height: 500px; }
+.hc-wire { position: absolute; inset: 0 0 auto; width: 100%; height: 64px; overflow: visible; }
+.hc-wire path { fill: none; stroke: #9a9a9a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hc-at { position: absolute; width: 0; height: 0; }
+.hc-knot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #8a8a8a; z-index: 2; }
+.hc-hang {
+  position: absolute; left: -92px; top: 0; width: 184px; transform-origin: 92px 0;
+  display: flex; flex-direction: column; align-items: center; perspective: 900px; will-change: transform;
+}
+.hc-string { width: 1px; background: #9a9a9a; }
+/* the ring, through the card's hole */
+.hc-eyelet {
+  width: 12px; height: 12px; margin-bottom: -16px; border-radius: 50%; position: relative; z-index: 4;
+  border: 2px solid #a9adb3; box-sizing: border-box; background: transparent;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 1px rgba(0,0,0,.3);
+}
+.hc-card {
+  position: relative; width: 184px; height: 284px; cursor: pointer; outline: none;
+  transform-style: preserve-3d; transition: transform 800ms cubic-bezier(.3, 1.3, .4, 1);
+}
+.hc-card.is-flipped { transform: rotateY(180deg); }
+.hc-card:focus-visible .hc-face { outline: 1px solid var(--lg-ink); outline-offset: 3px; }
+.hc-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; padding: 22px 16px 14px; box-sizing: border-box;
+  border-radius: 10px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; isolation: isolate;
+  box-shadow: 0 26px 30px -22px rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.08);
+}
+.hc-back { transform: rotateY(180deg); }
+.hc-face > :not(.hc-finish) { position: relative; z-index: 3; }
+.hc-finish { position: absolute; inset: 0; z-index: 0; border-radius: inherit; overflow: hidden; }
+.hc-chrome { display: block; width: 100%; height: 100%; }
+/* the bevel: a lit top edge, a darker lower one, and a fine line cut in near the edge (as the Revolut card) */
+.hc-face::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(0,0,0,.25), inset 1px 0 0 rgba(255,255,255,.4), inset -1px 0 0 rgba(0,0,0,.12);
+}
+.hc-face::before {
+  content: ''; position: absolute; inset: 6px; border-radius: 6px; pointer-events: none; z-index: 2;
+  border: 1px solid rgba(0,0,0,.14); box-shadow: 0 1px 0 rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.5);
+}
+/* the hole punched at the top, the page showing through */
+.hc-hole {
+  position: absolute !important; left: 50%; top: 6px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+  background: #fff; box-shadow: inset 0 1px 1.5px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.7); z-index: 3;
+}
+
+/* engraving */
+.hc-face { --cut: #5b5f66; }
+.hc-top, .hc-name, .hc-foot, .hc-line, .hc-mail, .hc-foot a {
+  color: var(--cut); text-shadow: 0 1px 0 rgba(255,255,255,.7), 0 -0.5px 0 rgba(0,0,0,.35);
+}
+.hc-plate { background: none; padding: 0; }
+.hc-plate--foot { margin-top: auto; }
+.hc-plate--back { flex: 1; display: flex; flex-direction: column; }
+.lg .hc-top { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+.hc-media { margin-top: 10px; height: 128px; }
+.hc-media .lc-svg { padding: 4px; box-sizing: border-box; filter: drop-shadow(0 0.8px 0 rgba(255,255,255,.75)) drop-shadow(0 -0.5px 0 rgba(0,0,0,.3)); }
+.hc-media .lc-svg * { stroke: var(--cut); }
+.hc-media .lc-svg .lc-fill { fill: var(--cut); }
+.lg .hc-name { margin: 0; font-family: 'Season Mix', var(--serif); font-weight: 400; font-size: 20px; line-height: 1.1; letter-spacing: 0; }
+.lg .hc-foot {
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+  display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.hc-foot a { text-decoration: none; }
+.lg .hc-go {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; letter-spacing: 0;
+  border: 1px solid rgba(0,0,0,.22); box-shadow: 0 1px 0 rgba(255,255,255,.6), inset 0 1px 0 rgba(255,255,255,.5);
+  transition: transform 400ms cubic-bezier(.2, .7, .2, 1);
+}
+.hc-card:hover .hc-go { transform: rotate(-45deg); }
+.lg .hc-line { margin: 18px 0 0; font-size: 12px; line-height: 1.6; text-transform: uppercase; text-wrap: pretty; }
+.hc-rule { margin-top: 18px; height: 1px; background: rgba(0,0,0,.16); box-shadow: 0 1px 0 rgba(255,255,255,.55); }
+.lg .hc-mail { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+.hc-mail a { text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 9.5px; white-space: nowrap; color: var(--cut); }
+.hc-plate--back .hc-foot { margin-top: auto; }
+.lg .hc-hint { margin: 8px 0 0; text-align: right; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lg-quiet); }
+@media (prefers-reduced-motion: reduce) { .hc-card { transition: none; } }

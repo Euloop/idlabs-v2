@@ -11,7 +11,7 @@ import { ROLES } from './content';
 // stock footage from Pexels and Mixkit (free licenses), baked to tone maps by scripts/bake-careers-clips.mjs: a white
 // chrysanthemum (5647343), a dandelion opening (37443245), a white jellyfish (Mixkit 45404). The lines, two at most and
 // alike in length: cut down from the Creative Director page and the Head of Growth and Thinker-Writer postings.
-const CARDS: Record<string, { src: string; tone: [number, number]; rate: number; line: string }> = {
+export const CARDS: Record<string, { src: string; tone: [number, number]; rate: number; line: string }> = {
   '01': { src: '/assets/careers/clips/flower.webm?v=8', tone: [0, 0.45], rate: 2.5,
     line: 'Find each product’s aha moment, then show it to 10 million people.' },
   '02': { src: '/assets/careers/clips/dandelion.webm?v=6', tone: [0.3, 0.65], rate: 2.5,
