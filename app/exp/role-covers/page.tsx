@@ -29,11 +29,11 @@ const ROLES: { title: string; cands: Cand[] }[] = [
   {
     title: 'Creative Director',
     cands: [
-      { id: 'A', plate: '/assets/careers/covers/vitruvian.png', note: 'Leonardo da Vinci, Vitruvian Man (c. 1490) — proportion, the figure in its circle and square' },
-      { id: 'B', plate: '/assets/careers/covers/cd-lights.png', tone: PT, note: 'Your image: a lighting kit — umbrella, softboxes, panels on stands' },
-      { id: 'C', plate: '/assets/careers/covers/cd-reader.png', tone: PT, note: 'Your image: a reader behind a red book, cross-legged in a chair' },
-      { id: 'D', plate: '/assets/careers/covers/cd-director.png', tone: PT, note: 'Your image: the director’s chair, from behind, the monitor ahead' },
-      { id: 'E', plate: '/assets/careers/covers/cd-studio.png', tone: PT, note: 'Your image: a white studio, the lighting rig over the backdrop' },
+      { id: 'A', plate: '/assets/careers/covers/cd-lights.png', tone: PT, note: 'Your image: a lighting kit — umbrella, softboxes, panels on stands' },
+      { id: 'B', plate: '/assets/careers/covers/cd-reader.png', tone: PT, note: 'Your image: a reader behind a red book, cross-legged in a chair' },
+      { id: 'C', plate: '/assets/careers/covers/cd-director.png', tone: PT, note: 'Your image: the director’s chair, from behind, the monitor ahead' },
+      { id: 'D', plate: '/assets/careers/covers/cd-studio.png', tone: PT, note: 'Your image: a white studio, the lighting rig over the backdrop' },
+      { id: 'E', plate: '/assets/careers/covers/vitruvian.png', note: 'Leonardo da Vinci, Vitruvian Man (c. 1490) — proportion, the figure in its circle and square' },
     ],
   },
   {
