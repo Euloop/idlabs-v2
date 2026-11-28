@@ -8,7 +8,7 @@ import EdRole, { EdChecklist, EdFig, EdPart, EdStep, Ref, type EdType } from '..
 
 export default function CreativeDirectorRole({ type }: { type?: EdType }) {
   return (
-    <EdRole title="Creative Director" type={type} cover={{ src: '/assets/careers/clips/branch.webm?v=2', focus: [0.55, 0.5], tone: [0, 0.4] }}>
+    <EdRole title="Creative Director" type={type} cover={{ src: '/assets/careers/covers/cd-reader.png?v=1', tone: [0, 0.55] }}>
           {/* ── 01 */}
           <EdPart n={1} id="the-role" title="The role">
 

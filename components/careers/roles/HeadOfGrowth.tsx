@@ -11,7 +11,7 @@ const B = ({ children }: { children: string }) => <span className="ed-lead">{chi
 
 export default function HeadOfGrowthRole({ type }: { type?: EdType }) {
   return (
-    <EdRole title="Head of Growth" type={type} cover={{ src: '/assets/careers/clips/hydrangea.webm?v=2', focus: [0.5, 0.5], tone: [0, 0.4] }}>
+    <EdRole title="Head of Growth" type={type} cover={{ src: '/assets/careers/covers/graph.webm', tone: [0, 0.7], rate: 0.5 }}>
       <EdPart n={1} id="the-role" title="The Role">
         <p>When Apple launches an iPhone, the keynote streams live to the world. Five hero films premiere within the same hour, each costing $2–3M to produce. 10,000 creators drop reviews and reactions in the same news cycle. Ads and billboards go up in every country. It&apos;s the coordinated work of a thousand designers, filmmakers, ad teams, sales orchestrators and retail trainers.</p>
         <p>None of it works without the infrastructure underneath: the creative faculty to produce tasteful films, the creator network, the production studios, the ad machine and the retail stores, built quietly over decades.</p>

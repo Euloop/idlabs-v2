@@ -38,7 +38,10 @@ const IDEAS: Record<string, Clip[]> = {
     clip('cd-shoot', 'A shoot in smoky light (round 2)'),
   ],
   '02': [
+    { ...clip('hog-plexus', 'A plexus, points joined by fine lines (your pin)'), tone: [0, 1] }, // scripts/bake-careers-hog-card.py, fill
     clip('hog-graph', 'A graph unfolding (as the cover)'),
+    // finer (thick 3, levels .03–.25, scripts/bake-careers-cards.py), a paler ink and at a third of the speed
+    { ...clip('hog-graph-fine', 'The same graph, finer, lighter and slower', 0.3), src: DIR + 'hog-graph-fine.webm?v=1', ink: [0.6, 0.6, 0.6] },
     clip('hog-petri', 'Cultures spreading in a dish (as the cover)'),
     clip('hog-physarum', 'Slime mould, one to a network'),
     clip('hog-slime', 'Slime mould, the front advancing'),
@@ -48,6 +51,7 @@ const IDEAS: Record<string, Clip[]> = {
     clip('hog-branch', 'One seed, branching out, drawn (round 2)'),
     clip('hog-cells', 'One cell dividing, drawn (round 2)'),
     clip('hog-curve', 'The curve outgrowing its axes, drawn (round 2)'),
+    still('hog-curve-peak', 'The same curve, held at its peak'), // hog-curve.webm's frame 250
   ],
   '03': [
     still('tw-einstein', 'Albert Einstein'),

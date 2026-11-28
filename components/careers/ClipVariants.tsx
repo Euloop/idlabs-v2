@@ -10,7 +10,7 @@ import { ROLES } from './content';
    public/assets/careers/clips/roles. Each clip's tone (DitherClip: the darkest tone kept, a gamma) set light, its solid
    darks lifted to dots, as the flowers were. */
 
-export type Clip = { key: string; label: string; src: string; tone?: [number, number]; rate?: number };
+export type Clip = { key: string; label: string; src: string; tone?: [number, number]; rate?: number; ink?: [number, number, number] };
 
 const V = '?v=3';
 const DIR = '/assets/careers/clips/roles/';
@@ -66,7 +66,7 @@ export default function ClipVariants({ ideas = IDEAS, label = 'Clip ideas for th
                   onFocus={() => setHot(c.key)} onBlur={() => setHot(null)}
                 >
                   <div className="rc-media">
-                    <Near><DitherClip src={c.src} ink={ink} tone={c.tone} rate={c.rate} active={hot === c.key} label="" /></Near>
+                    <Near><DitherClip src={c.src} ink={c.ink ?? ink} tone={c.tone} rate={c.rate} active={hot === c.key} label="" /></Near>
                   </div>
                   <h3 className="rc-name">{r.title}</h3>
                   <div className="rc-foot">

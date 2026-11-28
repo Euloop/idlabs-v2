@@ -262,3 +262,4 @@ html.ed-lb-open { overflow: hidden; }
 .ed-plain .ed-aha br { display: none; }
 .ed-plain .ed-aha strong { white-space: normal; padding: 2px 3px; }
 .ed-plain .ed-band-big { display: inline; margin: 0; }
+.ed-plain .ed-band { margin: 0; padding: 0; border: 0; } /* a plain paragraph too: no rules, no 72px of air around it */

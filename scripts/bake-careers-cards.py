@@ -112,6 +112,8 @@ JOBS = [
     dict(name='cd-shoot', src='13329.mp4', cx=.5, cy=.5, fit=1, t=(0, 1), pp=False, photo=True),
     # Head of Growth (the moulds and hyphae light on a darker ground: inverted, the organism as ink)
     dict(name='hog-graph', src='hog-graph.mp4', cx=.5, cy=.5, fit=1, t=(0, 1), pp=False, photo=True, inv=True, lv=(.03, .4), thick=7),
+    # the /careers card (2026-11-29): finer, the lines thickened less and the levels pushed so they hold as one-dot strokes
+    dict(name='hog-graph-fine', src='hog-graph.mp4', cx=.5, cy=.5, fit=1, t=(0, 1), pp=False, photo=True, inv=True, lv=(.03, .25), thick=3),
     dict(name='hog-petri', src='hog-petri.mp4', cx=.5, cy=.5, fit=.5625, t=(0, 1), pp=True, photo=True, inv=True, lv=(.06, .8)),
     dict(name='hog-physarum', src='physarum.webm', cx=.5, cy=.5, fit=.55, t=(.2, 1), pp=False, photo=True, inv=True),
     dict(name='hog-slime', src='slime.webm', cx=.5, cy=.4, fit=.6, t=(0, .35), pp=False, speed=2, photo=True, inv=True),

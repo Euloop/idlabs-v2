@@ -4,7 +4,7 @@ import SiteChrome from '../SiteChrome';
 import HtmlMark from '../HtmlMark';
 import DitherClip from './DitherClip';
 import EdLightbox from './EdLightbox';
-import { CAREERS_EMAIL, ROLES } from './content';
+import { CAREERS_EMAIL } from './content';
 import '../sections.css';
 import '../flow/flow.css';
 import '../legal/legal.css';
@@ -12,8 +12,8 @@ import './ed.css';
 
 /* A role as a long read (/careers/creative-director, /head-of-growth, /thinker-writer; 2026-11-27): the white page with the rails and the
    site's chrome; a cover from rail to rail, as a Notion page's, filled by the role's clip as a 1-bit
-   dither (DitherClip); the title and the ways to apply (form, cold email) below, in the 512px column; the role's text (children:
-   EdPart sections, word for word from its posting); the title and the ways to apply again; the footer.
+   dither (DitherClip); the title and the way to apply (a cold email) below, in the 512px column; the role's text (children:
+   EdPart sections, word for word from its posting); the title and the cold email again; the footer.
    Styles: ed.css. */
 
 // the text's type: 'plain' (the live pages since 2026-11-28: two styles only — Season Mix for the title and
@@ -22,21 +22,16 @@ import './ed.css';
 // in Season Mix 20/32px) or 'reading' (/exp/careers-type: the body in Inter 16px, sentence case; ed.css .ed-read)
 export type EdType = 'mono' | 'reading' | 'plain';
 
-export type Cover = { src: string; focus?: [number, number]; tone?: [number, number] };
+export type Cover = { src: string; focus?: [number, number]; tone?: [number, number]; rate?: number };
 
 const INK: [number, number, number] = [0.36, 0.36, 0.36]; // a soft grey: the covers stay light
 
-// the two ways to apply: the role's form (its posting, from content.ts), and a cold email; both
-// outlined at the top, the form black at the foot (`solid`)
-const Ctas = ({ title, solid }: { title: string; solid?: boolean }) => {
-  const form = ROLES.find((r) => r.title === title)?.apply;
-  return (
-    <div className="ed-ctas">
-      {form && <a className={`ed-btn${solid ? ' ed-btn-solid' : ''}`} href={form} target="_blank" rel="noopener noreferrer">Apply via form <span aria-hidden="true">↗</span></a>}
-      <a className="ed-btn" href={`mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent(title)}`}>Cold email <span aria-hidden="true">↗</span></a>
-    </div>
-  );
-};
+// the way to apply: a cold email, at the top and the foot (the role's form taken off, 2026-11-29)
+const Ctas = ({ title }: { title: string }) => (
+  <div className="ed-ctas">
+    <a className="ed-btn" href={`mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent(title)}`}>Cold email <span aria-hidden="true">↗</span></a>
+  </div>
+);
 
 // a part of the text: its number in brackets over a rule, the title in Season Mix
 export function EdPart({ n, id, title, children }: { n: number; id: string; title: string; children: ReactNode }) {
@@ -110,7 +105,7 @@ export default function EdRole({ title, cover, type = 'plain', apply = true, chi
 
       <header className="ed-hero">
         <div className="frame ed-cover">
-          <DitherClip src={cover.src} focus={cover.focus ?? [0.5, 0.5]} tone={cover.tone ?? [0, 0.4]} ink={INK} label="" />
+          <DitherClip src={cover.src} focus={cover.focus ?? [0.5, 0.5]} tone={cover.tone ?? [0, 0.4]} rate={cover.rate ?? 1} ink={INK} label="" />
         </div>
         <div className="ed-hero-text">
           <a className="ed-back" href="/careers"><span aria-hidden="true">←</span> Careers</a>
@@ -126,7 +121,7 @@ export default function EdRole({ title, cover, type = 'plain', apply = true, chi
       {apply && (
         <section className="ed-end" aria-label="Apply">
           <p className="ed-end-title">{title}<span className="ed-pale">at Identity Labs</span></p>
-          <Ctas title={title} solid />
+          <Ctas title={title} />
         </section>
       )}
       <EdLightbox />

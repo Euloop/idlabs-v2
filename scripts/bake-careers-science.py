@@ -84,6 +84,19 @@ v = vit[int(h * 0.11):int(h * 0.76), int(w * 0.05):int(w * 0.95)]
 v = cv2.medianBlur((v * 255).astype(np.uint8), 3).astype(np.float32) / 255
 v = v / np.maximum(cv2.GaussianBlur(v, (0, 0), 25), 1e-3)  # the stained paper flattened: ink against its own surround
 save_png('vitruvian.png', place(fade_edges(stretch(v, 0.55, 0.9), 30), 0.98 * H, 0.5))
+# the Thinker-Writer cover (2026-11-29): the same plate, the groin under a soft patch of paper and its grain (the drawing's x 50%, y 47%)
+yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+patch = np.clip(1.6 - np.sqrt(((xx / w - 0.5) / 0.05) ** 2 + ((yy / h - 0.469) / 0.036) ** 2), 0, 1)  # full inside, feathered out
+patch = patch[int(h * 0.11):int(h * 0.76), int(w * 0.05):int(w * 0.95)]
+# the patch filled with grain like the paper's at the sides (~4.5% of it specks), made at the cover's own size so the
+# specks aren't averaged away: small soft specks, seeded so a re-bake matches
+tv = place(fade_edges(stretch(v, 0.55, 0.9), 30), 0.98 * H, 0.5)
+pm = 1 - place(1 - patch, 0.98 * H, 0.5)
+rng = np.random.default_rng(7)
+n = cv2.GaussianBlur(rng.random(tv.shape).astype(np.float32), (0, 0), 0.8)
+specks = np.clip((n - np.quantile(n, 0.955)) / 0.015, 0, 1)
+grain = 1 - specks * rng.uniform(0.7, 1, tv.shape).astype(np.float32)
+save_png('vitruvian-tw.png', tv * (1 - pm) + grain * pm)
 print('ok')
 
 # ── thinkers (2026-11-28; public-domain photographs, from Commons, in <src>/people): one each, and all side by side.
