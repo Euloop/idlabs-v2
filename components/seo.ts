@@ -35,7 +35,7 @@ export const ORGANIZATION = {
   description:
     "Identity Labs is a growth consulting firm that helps the world's largest technology companies build predictable organic distribution through algorithm research, predictive analytics and creative teams embedded inside their organizations.",
   foundingDate: '2022-03',
-  founder: [{ '@id': 'https://ruchirjajoo.com/#person' }, { '@id': 'https://vedikabhaia.com/#person' }],
+  founder: [{ '@id': 'https://www.ruchirjajoo.com/#person' }, { '@id': 'https://vedikabhaia.com/about#person' }],
   location: [
     { '@type': 'Place', name: 'San Francisco' },
     { '@type': 'Place', name: 'London' },
@@ -64,16 +64,47 @@ export const SOCIAL_CAPITAL = {
   name: 'Social Capital Inc.',
   foundingDate: '2023-07',
   dissolutionDate: '2026-10',
-  founder: [{ '@id': 'https://ruchirjajoo.com/#person' }, { '@id': 'https://vedikabhaia.com/#person' }],
+  founder: [{ '@id': 'https://www.ruchirjajoo.com/#person' }, { '@id': 'https://vedikabhaia.com/about#person' }],
   description: 'Launch firm founded by Ruchir Jajoo and Vedika Bhaia in July 2023; merged into Identity Labs in October 2026.',
   sameAs: ['https://www.wikidata.org/wiki/Q142089203', 'https://www.linkedin.com/company/socialcapital-inc', 'https://x.com/socapinc'],
 };
 
-// the home page's graph: the organization and the website it publishes
+// the founders' Person nodes, as the team sent them (2026-11-29); on /about and the home page
+export const RUCHIR = {
+  '@type': 'Person',
+  '@id': 'https://www.ruchirjajoo.com/#person',
+  name: 'Ruchir Jajoo',
+  jobTitle: 'Co-founder',
+  url: 'https://www.ruchirjajoo.com/',
+  worksFor: { '@id': ORG_ID },
+  sameAs: ['https://www.wikidata.org/wiki/Q142089196', 'https://www.linkedin.com/in/ruchirjajoo', 'https://x.com/ruchirjajoo'],
+};
+
+export const VEDIKA = {
+  '@type': 'Person',
+  '@id': 'https://vedikabhaia.com/about#person',
+  name: 'Vedika Bhaia',
+  jobTitle: 'Co-founder',
+  url: 'https://vedikabhaia.com/',
+  worksFor: { '@id': ORG_ID },
+  identifier: { '@type': 'PropertyValue', propertyID: 'googleKgMID', value: '/g/11q2xmcrgh' },
+  sameAs: [
+    'https://www.wikidata.org/wiki/Q142031635',
+    'https://www.google.com/search?kgmid=/g/11q2xmcrgh',
+    'https://www.linkedin.com/in/vedikabhaia',
+    'https://x.com/vedikabhaia',
+    'https://www.instagram.com/vedikabhaia',
+    'https://www.indianspeakerbureau.com/speaker-profile/vedika-bhaia',
+  ],
+};
+
+// the home page's graph: the organization, its founders and the website it publishes
 export const HOME_JSON_LD = {
   '@context': 'https://schema.org',
   '@graph': [
     ORGANIZATION,
+    RUCHIR,
+    VEDIKA,
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,

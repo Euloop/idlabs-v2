@@ -1,7 +1,7 @@
 /* /about (2026-11-17): the copy, word for word as the team sent it to corroborate the founders' public
    details, and the schema.org graph to go with it (one JSON-LD script). Change both together. */
 
-import { ORGANIZATION, SOCIAL_CAPITAL } from '../seo';
+import { ORGANIZATION, RUCHIR, SOCIAL_CAPITAL, VEDIKA } from '../seo';
 
 export const ABOUT_INTRO = 'San Francisco · London · Bangalore';
 
@@ -14,7 +14,7 @@ export const ABOUT_PARAS = [
 
 // the founders, each name linked to their own site (in the copy's first mention too); roles as the JSON-LD
 export const FOUNDERS = [
-  { name: 'Ruchir Jajoo', role: 'Co-founder', url: 'https://ruchirjajoo.com' },
+  { name: 'Ruchir Jajoo', role: 'Co-founder', url: 'https://www.ruchirjajoo.com' },
   { name: 'Vedika Bhaia', role: 'Co-founder', url: 'https://vedikabhaia.com' },
 ];
 
@@ -23,31 +23,8 @@ export const ABOUT_JSON_LD = {
   '@graph': [
     ORGANIZATION,
     SOCIAL_CAPITAL,
-    {
-      '@type': 'Person',
-      '@id': 'https://ruchirjajoo.com/#person',
-      name: 'Ruchir Jajoo',
-      jobTitle: 'Co-founder',
-      url: 'https://ruchirjajoo.com',
-      worksFor: { '@id': 'https://identitylabs.com/#organization' },
-      sameAs: ['https://www.wikidata.org/wiki/Q142089196', 'https://www.linkedin.com/in/ruchirjajoo', 'https://x.com/ruchirjajoo'],
-    },
-    {
-      '@type': 'Person',
-      '@id': 'https://vedikabhaia.com/#person',
-      name: 'Vedika Bhaia',
-      jobTitle: 'Co-founder',
-      url: 'https://vedikabhaia.com',
-      worksFor: { '@id': 'https://identitylabs.com/#organization' },
-      identifier: '/g/11q2xmcrgh',
-      sameAs: [
-        'https://www.wikidata.org/wiki/Q142031635',
-        'https://www.google.com/search?kgmid=/g/11q2xmcrgh',
-        'https://www.linkedin.com/in/vedikabhaia',
-        'https://x.com/vedikabhaia',
-        'https://www.instagram.com/vedikabhaia',
-      ],
-    },
+    RUCHIR,
+    VEDIKA,
     {
       '@type': 'AboutPage',
       '@id': 'https://identitylabs.com/about#webpage',
