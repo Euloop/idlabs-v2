@@ -39,13 +39,13 @@ def fade_edges(t, px=40):
     return 1 - (1 - t) * (ry * rx)
 
 def save_png(name, t):
-    cv2.imwrite(os.path.join(OUT, name), (t * 255).round().astype(np.uint8))
+    cv2.imwrite(os.path.join(OUT, name), (np.clip(t, 0, 1) * 255).round().astype(np.uint8))
 
 def save_webm(name, frames, fps):
     mj = os.path.join(OUT, name + '.mjpeg')
     with open(mj, 'wb') as fh:
         for f in frames:
-            bgr = cv2.cvtColor((f * 255).round().astype(np.uint8), cv2.COLOR_GRAY2BGR)
+            bgr = cv2.cvtColor((np.clip(f, 0, 1) * 255).round().astype(np.uint8), cv2.COLOR_GRAY2BGR)
             fh.write(cv2.imencode('.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes())
     subprocess.run([FF, '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(fps), '-c:v', 'mjpeg', '-i', mj,
                     '-c:v', 'libvpx-vp9', '-b:v', '900k', '-pix_fmt', 'yuv420p', '-an', os.path.join(OUT, name)], check=True)

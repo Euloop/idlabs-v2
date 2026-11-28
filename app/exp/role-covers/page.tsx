@@ -43,6 +43,9 @@ const ROLES: { title: string; cands: Cand[] }[] = [
       { id: 'B', plate: '/assets/careers/covers/graph-wide.webm', note: 'The same graph filling the width' },
       { id: 'C', plate: '/assets/careers/covers/petri.webm', note: 'Your clip: cultures spreading in a petri dish — inverted' },
       { id: 'D', plate: '/assets/careers/covers/petri-3.webm', note: 'Three dishes side by side, each a third of the way on' },
+      { id: 'E', plate: '/assets/careers/covers/network.webm', tone: [0, 1], note: 'Your clip: network mapping (the.poet.engineer) — inverted, in the middle' },
+      { id: 'F', plate: '/assets/careers/covers/network-3.webm', tone: [0, 1], note: 'The same network, three side by side, each a third of the way on' },
+      { id: 'G', plate: '/assets/careers/covers/chart.webm', note: 'Your clip: a chart drawing itself upward on a grid' },
     ],
   },
   {

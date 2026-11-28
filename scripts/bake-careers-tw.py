@@ -39,7 +39,7 @@ def place(t, h, cx=0.5):
     return c
 
 def save(n, t):
-    cv2.imwrite(os.path.join(OUT, n), (t * 255).round().astype(np.uint8))
+    cv2.imwrite(os.path.join(OUT, n), (np.clip(t, 0, 1) * 255).round().astype(np.uint8))
 
 # the old masters around a laptop: the white sky above them cut, the table kept
 g = grey('masters.png'); h, w = g.shape
