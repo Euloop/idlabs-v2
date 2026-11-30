@@ -253,8 +253,11 @@ html.ed-lb-open { overflow: hidden; }
 .ed-plain .ed-article .ed-beat, .ed-plain .ed-article .ed-beat-sm, .ed-plain .ed-article .ed-aha,
 .ed-plain .ed-article .ed-close, .ed-plain .ed-article .ed-lede, .ed-plain .ed-band-big, .ed-plain .ed-ex li {
   font-family: var(--mono); font-size: 12px; line-height: 1.7; letter-spacing: 0.01em; text-transform: uppercase;
-  text-wrap: pretty; color: var(--ink);
+  text-wrap: wrap; color: var(--ink);
 }
+/* every line runs to the column's edge before it breaks: 'pretty' (and 'balance') pull short paragraphs and
+   step heads in early in some browsers (Safari, newer Chrome), leaving lines that stop well short of the column */
+.ed-plain .ed-article p, .ed-plain .ed-article li, .ed-plain .ed-article h3 { text-wrap: wrap; }
 .ed-plain .ed-ch-h { margin: 0; }
 .ed-plain .ed-article .ed-beat, .ed-plain .ed-article .ed-beat-sm, .ed-plain .ed-article .ed-aha,
 .ed-plain .ed-article .ed-lede { margin: 0; }
@@ -263,3 +266,24 @@ html.ed-lb-open { overflow: hidden; }
 .ed-plain .ed-aha strong { white-space: normal; padding: 2px 3px; }
 .ed-plain .ed-band-big { display: inline; margin: 0; }
 .ed-plain .ed-band { margin: 0; padding: 0; border: 0; } /* a plain paragraph too: no rules, no 72px of air around it */
+
+/* the vertical rhythm on the role pages (.ed-plain): 16px between blocks, 24px round an image, 32px under a part's
+   head, 64px between steps, 112px between parts (and before the title at the end) */
+.ed-plain .ed-article .ed-close { margin-top: 0; padding-top: 0; border-top: 0; } /* a paragraph like the rest: no rule of its own just above the next part's */
+.ed-plain .ed-ch:first-of-type { padding-top: 0; }
+.ed-plain .ed-part-h + p + .ed-ch { padding-top: 16px; } /* a part's intro line (Head of Growth's [02]): 32px to its first step, as under the head */
+.ed-plain .ed-steps, .ed-plain .ed-board { margin: 0; }
+.ed-plain .ed-board > li { padding: 12px 0 12px 40px; } /* as the other ruled lists' rows */
+.ed-plain .ed-ch > .ed-fig:last-child { margin-bottom: 0; }
+.ed-plain .ed-part:last-of-type { padding-bottom: 112px; }
+.ed-plain .ed-body { padding-bottom: 0; }
+.ed-plain .ed-end-title { border-top: 0; padding-top: 0; } /* the checklist above already ends on a rule: no second one */
+/* the exemplary assets: one column of ruled rows, as the shot list (no two columns, no ink rules) */
+.ed-plain .ed-ex { display: block; border-top: 1px solid var(--line); }
+.ed-plain .ed-ex li { display: grid; grid-template-columns: 40px 1fr; padding: 12px 0; border-top: 0; border-bottom: 1px solid var(--line); }
+/* a list ends on its last row, not on a rule under it */
+.ed-plain .ed-qs > li:last-child, .ed-plain .ed-board > li:last-child, .ed-plain .ed-shots > li:last-child,
+.ed-plain .ed-ex > li:last-child, .ed-plain .ed-check li:last-child { border-bottom: 0; }
+.ed-plain .ed-qs > li:last-child, .ed-plain .ed-board > li:last-child, .ed-plain .ed-shots > li:last-child,
+.ed-plain .ed-ex > li:last-child, .ed-plain .ed-check li:last-child label { padding-bottom: 0; } /* and no row's air under it: 16px to what follows, as after a paragraph */
+.ed-plain .ed-board > li:last-child > .ed-fig:last-child { margin-bottom: 0; }
