@@ -11,7 +11,12 @@ import { useEffect, useRef } from 'react';
 
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 
-const FRAG = `precision mediump float;
+// highp where the GPU has it: phones' mediump is a 16-bit float (max ~65k), too small for pixel maths on a tall canvas
+const FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 v;
 uniform sampler2D tex;
 uniform vec2 res;      // canvas, device px
@@ -21,7 +26,9 @@ uniform float zoom;
 uniform float dotPx;   // dot size, device px
 uniform vec3 ink;
 uniform vec2 tone;     // x: the darkest tone kept (lifts solid masses), y: gamma (<1 lightens)
-float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+// the 2x2 Bayer step needs only each coordinate's parity: taken first, so nothing grows (a.y * a.y overflowed
+// mediump on Android Chrome past ~255 cells, every mid tone turning to solid ink)
+float b2(vec2 a){ a = mod(floor(a), 2.); return fract(a.x * .5 + a.y * .75); }
 float b4(vec2 a){ return b2(.5 * a) * .25 + b2(a); }
 float b8(vec2 a){ return b4(.5 * a) * .25 + b2(a); }
 void main(){
