@@ -9,6 +9,8 @@ import Cd3Scroll from './Cd3Scroll';
 import Cd3Stage from './Cd3Stage';
 import Cd3Wrap from './Cd3Wrap';
 import Cd3Clapper from './Cd3Clapper';
+import Cd3Intro from './Cd3Intro';
+import { INTROS } from './intro';
 import Cd3Names from './Cd3Names';
 import Cd3Gallery from './Cd3Gallery';
 import '../cd/cd.css';
@@ -46,7 +48,7 @@ function T({ text, from = 0, tone, breakAt }: { text: string; from?: number; ton
 
 // before paint: hide what will animate in (not for reduced motion); /exp/cd's primary version, for the
 // hover and clip-speed rules keyed to it
-const BEFORE_PAINT = "var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('cd-js');d.dataset.cdClients='title';d.dataset.cdLines='off'";
+const BEFORE_PAINT = "var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('cd-js');d.dataset.cdClients='title';d.dataset.cdLines='off';var i=new URLSearchParams(location.search).get('intro');if(" + JSON.stringify(INTROS.map(([id]) => id)) + ".includes(i))d.dataset.cd3Intro=i";
 
 export default function Cd3Page() {
   return (
@@ -56,6 +58,7 @@ export default function Cd3Page() {
       <Cd3Scroll />
       <Cd3Stage />
       <Cd3Grid />
+      <Cd3Intro />
       <Cd3Names />
       <a className="wordmark cd-mark" href="/" aria-label="Identity Labs home">
         <span>Identity</span>
