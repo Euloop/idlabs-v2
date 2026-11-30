@@ -10,6 +10,7 @@
     "safari": "node scripts/safari-check.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "lenis": "1.3.26",
     "matter-js": "^0.20.0",
     "next": "16.4.6",
