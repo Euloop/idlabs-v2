@@ -6,16 +6,16 @@ import { ROLES } from './content';
 
 /* /careers, below the roles' table (trying it, 2026-11-27): a card per role after the dithered
    flower and moth cards — the role's clip as a 1-bit Bayer dither on white (DitherClip), the name in Season Mix, a line, and an arrow. Hovering a card pushes its clip in. The
-   subjects: the director’s chair, a still (Creative Director), the growth curve held at its peak, a still (Head of Growth, as on /exp/careers-clips-3), Einstein as a sketch, a still (Thinker-Writer). */
+   subjects: a crew on set, boom and camera, a clip (Creative Director, Mixkit 22994), the graph growing, finer, lighter and slower, a clip (Head of Growth, as on /exp/careers-clips-3), a fountain pen's nib writing, close in, a clip (Thinker-Writer, Pexels 32023790). */
 
 // The lines, two at most and
 // alike in length: cut down from the Creative Director page and the Head of Growth and Thinker-Writer postings.
 export const CARDS: Record<string, { src: string; tone: [number, number]; rate: number; ink?: [number, number, number]; line: string }> = {
-  '01': { src: '/assets/careers/clips/cards/cd-chair.png?v=3', tone: [0, 0.55], rate: 1, ink: [0.36, 0.36, 0.36], // as on /exp/careers-clips-3
+  '01': { src: '/assets/careers/clips/cards/cd-crew.webm?v=3', tone: [0, 0.55], rate: 1, ink: [0.36, 0.36, 0.36], // as on /exp/careers-clips-3
     line: 'Find each product’s aha moment, then show it to 10 million people.' },
-  '02': { src: '/assets/careers/clips/cards/hog-curve-peak.png?v=3', tone: [0, 0.55], rate: 1, ink: [0.36, 0.36, 0.36],
+  '02': { src: '/assets/careers/clips/cards/hog-graph-fine.webm?v=1', tone: [0, 0.55], rate: 0.3, ink: [0.6, 0.6, 0.6], // as on /exp/careers-clips-3
     line: 'Attention and audience: the most durable leverage of the 21st century.' },
-  '03': { src: '/assets/careers/clips/cards/tw-einstein-sketch.png?v=3', tone: [0, 0.55], rate: 1, ink: [0.36, 0.36, 0.36],
+  '03': { src: '/assets/careers/clips/cards/tw-fpen.webm?v=2', tone: [0, 0.55], rate: 1, ink: [0.36, 0.36, 0.36],
     line: 'Of the 100 ideas that will shape this century, you may contribute one.' },
 };
 const INK: [number, number, number] = [0.17, 0.17, 0.17];

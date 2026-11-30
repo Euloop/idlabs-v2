@@ -8,6 +8,8 @@
 #   Round two's stock (/exp/careers-clips-2), Mixkit: 22994 a crew on set · 23671 a studio light switched on ·
 #     22973 a TV set · 13329 a shoot in smoky light · 4616 a man at a board of equations · 23537 a molecule in chalk ·
 #     9437 a formula written · 9448 an equation worked
+#   Mixkit, 2026-11-30: 50700 a calligrapher writing "Soul" with a dip pen
+#   Pexels (free under the Pexels license), 2026-11-30: 32023790 "Elegant fountain pen writing close-up" (1920x1080)
 #   The user's clips, as on /exp/role-covers (Pinterest; licence unknown, to clear before they go live):
 #     hog-graph.mp4 a knowledge graph unfolding · hog-petri.mp4 cultures spreading in a petri dish
 #   References the user supplied (2026-11-28; source and licence unknown, to clear before they go live):
@@ -84,6 +86,16 @@ def detail(k=5, sigma=6, base=None, mix=.35):
         return d if base is None else np.minimum(d, 1 - mix * (1 - base(r, g, b, l)))
     return f
 
+def metal(f, at=.57, lo=.55, hi=.95, k=.75, gamma=1.0):
+    """bright metal (a nib lit against a duller page) given its own shading: inside what is brighter than `at`, the
+    luminance re-stretched lo..hi to a tone, `k` of it as ink, laid under f; elsewhere f as it was"""
+    def g(r, gg, b, l):
+        t = f(r, gg, b, l)
+        m = np.clip((cv2.GaussianBlur(l, (0, 0), 2) - at) / .04, 0, 1)
+        sh = 1 - k * (1 - np.power(np.clip((l - lo) / (hi - lo), 0, 1), gamma))
+        return np.minimum(t, 1 - m * (1 - sh))
+    return g
+
 def vignette(f, amt=.6):
     """the edges of the frame eased to paper, so a still sits on the card like the flower did"""
     def g(r, gg, b, l):
@@ -120,6 +132,17 @@ JOBS = [
     dict(name='hog-lobes', src='physson.webm', cx=.5, cy=.5, fit=1, t=(0, .8), pp=False, photo=True),
     dict(name='hog-hyphae', src='mycel.webm', cx=.5, cy=.5, fit=1, t=(0, 1), pp=True, photo=True, inv=True),
     # Thinker-Writer
+    # the pen alone (2026-11-30): Mixkit 50700, a dip pen writing "Soul", cropped in tight on the nib (the camera follows
+    # it, so it holds left of the crop's centre, about x .44, y .67), from after the dip to the word's end; it loops, never runs back
+    dict(name='tw-nib', src='50700.mp4', cx=.47, cy=.66, fit=.4, t=(.4, .9), pp=False, photo=True),
+    # a fountain pen's nib writing "ipsum" in macro (2026-11-30, Pexels 32023790): close in (fit .55), the crop following
+    # the nib (pan), which crosses from x .47 to .80 while it writes (the first 60%; it lifts and leaves after), held at
+    # the crop's centre so the word trails out to its left; drawn as a light line drawing (what is darker than around it)
+    # over some of the plain tone, so the ink line reads dark and the black backdrop only as a pale grain; the nib's
+    # metal shaded on its own (metal: brighter than the page, it was left blank), its lit edge kept light
+    dict(name='tw-fpen', src='32023790.mp4', cx=.5, cy=.63, fit=.55, t=(0, .6), pp=False,
+         f=metal(detail(k=8, sigma=8, base=light(.15, .55, .8), mix=.3), k=.7, gamma=1.6),
+         pan=[(0, .47), (.14, .50), (.26, .60), (.38, .66), (.5, .72), (.62, .80)]),
     dict(name='tw-board', src='4616.mp4', cx=.5, cy=.5, fit=1, t=(0, 1), pp=True, photo=True, inv=True, lv=(.3, .75)),
     dict(name='tw-chem', src='23537.mp4', cx=.45, cy=.5, fit=1, t=(0, 1), pp=False, photo=True, inv=True, lv=(.25, .8)),
     dict(name='tw-formula', src='9437.mp4', cx=.42, cy=.5, fit=1, t=(0, .4), pp=False, photo=True, inv=True, lv=(.2, .8)),
@@ -144,6 +167,13 @@ def crop(fr, j):
     sx = int(min(vw - sw, max(0, j['cx'] * vw - sw / 2))); sy = int(max(0, min(vh - sh, j['cy'] * vh - sh / 2)))
     fr = fr[sy:sy + int(sh), sx:sx + int(sw)]
     return cv2.resize(fr, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+
+def at(j, u):
+    """the job as at u (0..1 through the source): with `pan`, [(u, cx), …], the crop's centre follows those keys, so a
+    moving subject (a nib writing across the page) stays in frame"""
+    if 'pan' not in j: return j
+    us, xs = zip(*j['pan'])
+    return dict(j, cx=float(np.interp(u, us, xs)))
 
 def cutout(fr, inset=(.08, .04, .08, 0)):
     """the figure cut from its ground (GrabCut from a rectangle), the ground to paper"""
@@ -212,20 +242,22 @@ for j in JOBS:
     n, fps = int(c.get(cv2.CAP_PROP_FRAME_COUNT)), c.get(cv2.CAP_PROP_FPS) or 25
     step = j.get('speed', 2 if fps > 40 else 1)
     if j.get('photo') and 'lv' not in j:
-        c.set(cv2.CAP_PROP_POS_FRAMES, int(n * (j['t'][0] + j['t'][1]) / 2)); ok, mid = c.read()
-        j['lv'] = levels(mid, j); c.set(cv2.CAP_PROP_POS_FRAMES, 0)
+        um = (j['t'][0] + j['t'][1]) / 2
+        c.set(cv2.CAP_PROP_POS_FRAMES, int(n * um)); ok, mid = c.read()
+        j['lv'] = levels(mid, at(j, um)); c.set(cv2.CAP_PROP_POS_FRAMES, 0)
     if PREVIEW:
         ims = []
         for k in (.15, .5, .85):
-            c.set(cv2.CAP_PROP_POS_FRAMES, int(n * (j['t'][0] + (j['t'][1] - j['t'][0]) * k))); ok, fr = c.read()
-            ims.append(dots(tone(fr, j)))
+            u = j['t'][0] + (j['t'][1] - j['t'][0]) * k
+            c.set(cv2.CAP_PROP_POS_FRAMES, int(n * u)); ok, fr = c.read()
+            ims.append(dots(tone(fr, at(j, u))))
         cv2.imwrite(os.path.join(OUT, j['name'] + '-dots.png'), np.hstack(ims)); print(j['name'], 'preview'); continue
     frames = []
     for i in range(n):
         if not c.grab(): break
         if i % step or i < n * j['t'][0] or i > n * j['t'][1]: continue
         ok, fr = c.retrieve()
-        gg = tone(fr, j)
+        gg = tone(fr, at(j, i / n))
         frames.append(cv2.merge([gg, gg, gg]))
     seq = frames + frames[-2:0:-1] if j['pp'] else frames
     rate = min(30, fps / (1 if 'speed' in j else step))

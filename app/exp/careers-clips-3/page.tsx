@@ -54,6 +54,8 @@ const IDEAS: Record<string, Clip[]> = {
     still('hog-curve-peak', 'The same curve, held at its peak'), // hog-curve.webm's frame 250
   ],
   '03': [
+    { ...clip('tw-fpen', 'A fountain pen writing, close on the nib (Pexels 32023790)'), src: DIR + 'tw-fpen.webm?v=4' },
+    clip('tw-nib', 'A dip pen writing, close on the nib (Mixkit 50700)'),
     still('tw-einstein', 'Albert Einstein'),
     still('tw-einstein-sketch', 'Einstein, a sketch'),
     still('tw-curie', 'Marie Curie'),

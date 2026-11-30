@@ -4,11 +4,12 @@ import EdRole, { EdChecklist, EdFig, EdPart, EdStep, type EdType } from '../EdRo
    The text from the Notion posting, from "The Role" on, with its typos fixed (2026-11-28): its bold set as the highlights, its opening line
    as a beat, the four parts of "What this looks like" as unnumbered steps (bullets in the posting). The
    posting's creative brief where it places it (EdFig), the banner left out.
-   The cover: a row of long-stemmed roses (Pexels 12142444, baked by scripts/bake-careers-wide.py). */
+   The cover: the Vitruvian Man (Leonardo, c. 1490), the groin under a patch of paper grain (vitruvian-tw.png,
+   scripts/bake-careers-science.py), centred, as on /exp/role-covers. */
 
 export default function ThinkerWriterRole({ type }: { type?: EdType }) {
   return (
-    <EdRole title="Thinker-Writer" type={type} cover={{ src: '/assets/careers/covers/einstein.png?v=1', tone: [0, 0.55] }}>
+    <EdRole title="Thinker-Writer" type={type} cover={{ src: '/assets/careers/covers/vitruvian-tw.png?v=3', tone: [0, 0.55] }}>
       <EdPart n={1} id="the-role" title="The Role">
         <p className="ed-beat">There is this beautiful concept called <strong>“The Palette of Being”.</strong></p>
         <p>If you could look into the mind of a concert pianist, you would see how much of their mind is actually dedicated to the instrument, represented as different neural networks in the brain - the ability to coordinate 10 fingers, to work the pedal, the understanding of music theory. It’s worth mentioning that this pattern and structure was not present in the brains of people a couple of hundred years ago because the piano itself was not invented until the 1700s. In other words, the skill of the piano was not a “thinkable thought” until very recently. It was not a colour available in the ‘palette of being’ you could paint with.</p>
