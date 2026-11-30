@@ -322,3 +322,15 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Clients options'], .opt-tabs-op
   .cd3-tall .cd3-lead { font-size: clamp(18px, 2.3svh, 24px); line-height: 1.35; }
   .cd-js .cd3-tall.cd3-reel:not([data-off]) .cd3-reel-head { padding-top: max(84px, 9.5svh); }
 }
+
+/* The headline's entrances other than the rise (intro.ts): its words hidden until it plays, then the
+   script's. Only the letters keep the words' clip boxes. */
+html.cd-js[data-cd3-intro]:not([data-cd3-intro='rise']) .cd3-display[data-reveal] .cd-wi { opacity: 0; transform: none; transition: none; }
+html.cd-js[data-cd3-intro]:not([data-cd3-intro='rise']) .cd3-display[data-reveal][data-shown] .cd-wi { opacity: 1; }
+html.cd-js[data-cd3-intro]:not([data-cd3-intro='rise'], [data-cd3-intro='letters']) .cd3-display[data-reveal] .cd-w { overflow: visible; }
+.cd-js .cd3 .cd3-display[data-playing] .cd3-hl { animation: none; }
+.cd3-display .cd-wi { position: relative; }
+.cd3-ghost { visibility: hidden; }
+.cd3-ch { position: absolute; top: 0; white-space: pre; transform-origin: 0 100%; }
+html:not([data-theme]) :is(.opt-tabs[aria-label='Headline options'], .opt-tabs-open[aria-label='Open Headline options'])[data-on] { opacity: 1; visibility: visible; pointer-events: auto; }
+.cd.cd3 .cd3-hero { padding-bottom: max(64px, calc(56 * var(--u))); } /* clear of its tabs */

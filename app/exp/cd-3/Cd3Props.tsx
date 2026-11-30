@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import Matter from 'matter-js';
 import HULLS from './props.json';
 import { stage } from './Cd3Stage';
+import { finish, play } from './intro';
 
 /* A creative director's things — a camera, a clapperboard, a fashion tag, a stack of books, dice, a
    mixtape — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
@@ -34,8 +35,8 @@ const PROPS: Prop[] = [
   { id: 'mixtape', src: '/assets/cd/props/mixtape.png', w: 86, at: 0.88 },
 ];
 
-// the headline's word entrance (Cd3Page: d0(300, 34)); a word has mostly risen ~420ms into its 1100ms
-const WORD_START = 300, WORD_STEP = 34, WORD_UP = 420;
+// for Cd3Intro's tabs: the entrance again, words and things
+export const headline = { replay: () => {} };
 const LAND_GAP = 140; // ms at least between two landings
 
 /* The turn that sets a thing on its natural bottom: the photos are a little tilted, so it starts turned
@@ -228,9 +229,11 @@ export default function Cd3Props() {
       // land in the headline's rhythm: just after the word under it has risen, left to right, apart; the
       // clock starts when the headline's entrance does (CdReveal sets its data-in)
       const schedule = () => {
+        // (the words' entrance starts here too: intro.ts)
+        const up = play(h1, all.map((m) => ({ i: m.i, x: m.body.position.x, word: m.word })));
         let lastLand = 0;
         for (const m of all) {
-          const land = Math.max(WORD_START + m.word * WORD_STEP + WORD_UP, lastLand + LAND_GAP);
+          const land = Math.max(up({ i: m.i, x: m.body.position.x, word: m.word }), lastLand + LAND_GAP);
           lastLand = land;
           timers.push(window.setTimeout(() => { add(m); run(); }, Math.max(0, land - m.fall)));
         }
@@ -248,13 +251,23 @@ export default function Cd3Props() {
     let alive = true;
     document.fonts.ready.then(() => { if (alive) build(!animate); });
 
+    headline.replay = () => {
+      if (!animate) return;
+      up();
+      imgs.forEach((img) => { delete img.dataset.on; });
+      delete h1.dataset.in; delete h1.dataset.shown;
+      void h1.offsetHeight; // hidden again, before it plays
+      h1.dataset.in = '';
+      build(false);
+    };
+
     // re-drop, at rest, when the width changes
     let lastW = document.documentElement.clientWidth, rt = 0;
     const onResize = () => {
       window.clearTimeout(rt);
       rt = window.setTimeout(() => {
         const w = document.documentElement.clientWidth;
-        if (w !== lastW) { lastW = w; build(true); }
+        if (w !== lastW) { lastW = w; finish(); if (animate && h1.hasAttribute('data-in')) h1.dataset.shown = ''; build(true); }
       }, 200);
     };
     window.addEventListener('resize', onResize);
@@ -296,6 +309,7 @@ export default function Cd3Props() {
 
     return () => {
       alive = false;
+      headline.replay = () => {};
       cancelAnimationFrame(raf);
       timers.forEach(clearTimeout);
       stopWatch();
