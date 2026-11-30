@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import SiteChrome from '../SiteChrome';
 import SiteFooter from '../flow/SiteFooter';
 import HtmlMark from '../HtmlMark';
-import { MARKS, PITCH } from './content';
+import { MARKS, OTHER_ROLES, PITCH } from './content';
 import RoleCards from './RoleCards';
 import '../sections.css';
 import '../flow/flow.css';
@@ -52,6 +52,22 @@ export default function CareersPage({ cards = 'large', open }: { cards?: 'large'
             <RoleCards size={cards} />
           </section>
         )}
+
+        {/* the other roles (2026-11-30): no card, a row each — its number, its name (the place pale), View role */}
+        <section className="cr-more" aria-labelledby="cr-more-h">
+          <h2 className="cr-label" id="cr-more-h"><span>Other roles</span><span>[{String(OTHER_ROLES.length).padStart(2, '0')}]</span></h2>
+          <ul className="cr-roles">
+            {OTHER_ROLES.map((r, i) => (
+              <li key={r.slug}>
+                <a href={`/careers/${r.slug}`}>
+                  <span className="cr-n">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="cr-role">{r.title}{r.place && <span className="cr-place"> · {r.place}</span>}</span>
+                  <span className="cr-go">View role <span aria-hidden="true">→</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
       <SiteFooter layout="fib" />
       <SiteChrome />

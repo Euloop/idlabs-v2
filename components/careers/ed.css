@@ -287,3 +287,42 @@ html.ed-lb-open { overflow: hidden; }
 .ed-plain .ed-qs > li:last-child, .ed-plain .ed-board > li:last-child, .ed-plain .ed-shots > li:last-child,
 .ed-plain .ed-ex > li:last-child, .ed-plain .ed-check li:last-child label { padding-bottom: 0; } /* and no row's air under it: 16px to what follows, as after a paragraph */
 .ed-plain .ed-board > li:last-child > .ed-fig:last-child { margin-bottom: 0; }
+
+/* ── the other roles (2026-11-30): no cover — the back link and title where /careers' head is (legal.css .lg:
+   152px, 112px on phones); a short posting's paragraphs (EdText) at the 16px rhythm, 112px before what follows */
+.ed-hero--bare { padding-top: 152px; }
+.ed-text { display: flex; flex-direction: column; gap: 16px; padding-bottom: 112px; }
+@media (max-width: 640px) { .ed-hero--bare { padding-top: 112px; } }
+@media (max-height: 900px) and (min-width: 641px) { .ed-hero--bare { padding-top: 120px; } }
+
+/* the bold without the black fill (.ed-ink, the other roles, 2026-11-30): as /careers' pitch — the text in the quiet
+   grey, the bold in ink; the step heads and the lists' lead-ins in ink too */
+.ed-ink .ed-article p, .ed-ink .ed-article li { color: var(--quiet); }
+.ed-ink .ed-article strong { background: none; padding: 0; color: var(--black); }
+.ed-ink .ed-article em, .ed-ink .ed-lead, .ed-ink .ed-article a { color: var(--black); }
+.ed-ink .ed-ch-h { color: var(--black); }
+
+/* ── tighter, as a Notion page (2026-11-30, from feedback: the air between parts and steps read as too much): 16px
+   between blocks, 12px under a step head, 32px between steps, 56px between parts, 16px under a part's head (its rule
+   kept); the step heads (subheadings) in black at medium weight, set off from the grey text by tone and weight, not
+   air. Overrides the rhythm above for every role page (.ed-plain). */
+.ed-plain .ed-hero { padding-bottom: 48px; }
+.ed-plain .ed-body { padding-top: 0; }
+.ed-plain .ed-part { padding-bottom: 56px; }
+.ed-plain .ed-part:last-of-type { padding-bottom: 64px; }
+.ed-plain .ed-part-h { margin-bottom: 0; padding-top: 16px; }
+.ed-plain .ed-ch { gap: 12px; padding-top: 16px; }
+.ed-plain .ed-part-h + p + .ed-ch { padding-top: 16px; }
+.ed-plain .ed-ch-h { font-weight: 500; color: #111; }
+.ed-plain .ed-ch-n { color: var(--quiet); }
+.ed-plain .ed-text { padding-bottom: 56px; }
+
+/* the page's content at least 90% of a screen tall (2026-11-30): on a short posting the footer's top shows in the last tenth of the first screen, not right under the text and not hidden */
+.ed-page { min-height: 90vh; min-height: 90svh; }
+/* desktop (2026-11-30): on a short posting only (no title and cold email again at the end: the page ends on its text),
+   at least 400px of white under the last line, above the footer; the long reads keep the end's 176px */
+@media (min-width: 961px) {
+  .ed-page:has(> .ed-body:last-child) { box-sizing: border-box; padding-bottom: 400px; }
+  .ed-page > .ed-body:last-child .ed-article > :last-child { padding-bottom: 0; }
+}
+

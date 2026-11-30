@@ -39,3 +39,27 @@ export const ROLES: Role[] = [
 
 // the figures and phrases to set in ink within the pitch's grey (variant A)
 export const MARKS = ['$1T', '7x', '$20M ARR', '$100M', '30 people', '12 spots left', 'Join us.'];
+
+/* the other roles (2026-11-30, from the founders' Notion page "Other roles - career page"): no card, a row each in
+   /careers' table, and a page each at /careers/<slug> without a cover (components/careers/roles/Other.tsx).
+   email: whom the posting says to write to. */
+export type OtherRole = { slug: string; title: string; place?: string; email: string[]; description: string };
+
+const FOUNDERS = ['vedika@identitylabs.com', 'ruchir@identitylabs.com'];
+
+export const OTHER_ROLES: OtherRole[] = [
+  { slug: 'storyteller-videographer-bangalore', title: 'Storyteller-Videographer', place: 'Bangalore', email: ['punit@identitylabs.com'],
+    description: 'Direct, shoot & edit our company’s story. Bangalore-based role · Two films a month.' },
+  { slug: 'storyteller-videographer-sf', title: 'Storyteller-Videographer', place: 'SF', email: ['punit@identitylabs.com'],
+    description: 'Direct, shoot & edit our company’s story. SF-based role · On set for every SF launch.' },
+  { slug: 'show-producer', title: 'Show Producer', place: 'SF', email: ['vijay@identitylabs.com'],
+    description: 'As Show Lead, you’ll run The First Principles Show behind the scenes.' },
+  { slug: 'head-of-sales', title: 'Head of Sales', email: FOUNDERS,
+    description: 'As Head of Sales, you’ll be in charge of business development and expanding the business by bringing in new clients.' },
+  { slug: 'consultant', title: 'Consultant', email: FOUNDERS,
+    description: 'As a Consultant, you’ll manage client projects end to end.' },
+  { slug: 'head-of-design', title: 'Head of Design', email: FOUNDERS,
+    description: 'As head of design, you’ll build a brand and website that match the scale of what we do.' },
+  { slug: 'video-editor', title: 'Video Editor', email: FOUNDERS,
+    description: 'As a Video Editor, you’ll edit the main launch films for clients like Sequoia, Kleiner Perkins, Gamma, Wispr Flow, Lovable, Airwallex, Deel and Matic.' },
+];

@@ -14,6 +14,13 @@ export const MAIN_PAGES: { path: string; priority: number; changeFrequency: 'wee
   { path: '/careers/creative-director', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/careers/head-of-growth', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/careers/thinker-writer', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/careers/storyteller-videographer-bangalore', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/careers/storyteller-videographer-sf', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/careers/show-producer', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/careers/head-of-sales', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/careers/consultant', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/careers/head-of-design', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/careers/video-editor', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/terms', priority: 0.2, changeFrequency: 'yearly' },
 ];
