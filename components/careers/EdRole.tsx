@@ -26,10 +26,11 @@ export type Cover = { src: string; focus?: [number, number]; tone?: [number, num
 
 const INK: [number, number, number] = [0.36, 0.36, 0.36]; // a soft grey: the covers stay light
 
-// the way to apply: a cold email, at the top and the foot (the role's form taken off, 2026-11-29)
-const Ctas = ({ title }: { title: string }) => (
+// the way to apply: a cold email, at the top and the foot (the role's form taken off, 2026-11-29); to the
+// addresses the posting names (the other roles, 2026-11-30), or the site's careers address
+const Ctas = ({ title, email }: { title: string; email: string[] }) => (
   <div className="ed-ctas">
-    <a className="ed-btn" href={`mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent(title)}`}>Cold email <span aria-hidden="true">↗</span></a>
+    <a className="ed-btn" href={`mailto:${email.join(',')}?subject=${encodeURIComponent(title)}`}>Cold email <span aria-hidden="true">↗</span></a>
   </div>
 );
 
@@ -87,9 +88,17 @@ export function EdChecklist({ note, items }: { note: ReactNode; items: ReactNode
   );
 }
 
-export default function EdRole({ title, cover, type = 'plain', apply = true, children }: { title: string; cover: Cover; type?: EdType; apply?: boolean; children: ReactNode }) {
+// a short posting's text with no parts (the other roles): its paragraphs at the body's 16px rhythm
+export const EdText = ({ children }: { children: ReactNode }) => <div className="ed-text">{children}</div>;
+
+/* cover: none for the other roles (2026-11-30), the title then where /careers' is; place: the city, after
+   "at Identity Labs"; email: whom to write to (CAREERS_EMAIL when not given); end: false leaves out the title and
+   cold email again at the foot (a short posting: they would sit just under the top's); marks: the bold as black
+   highlights ('fill') or, as /careers' pitch, in ink within the text's quiet grey ('ink': the other roles, 2026-11-30) */
+export default function EdRole({ title, place, cover, email = [CAREERS_EMAIL], type = 'plain', apply = true, end = true, marks = 'fill', children }: { title: string; place?: string; cover?: Cover; email?: string[]; type?: EdType; apply?: boolean; end?: boolean; marks?: 'fill' | 'ink'; children: ReactNode }) {
+  const at = place ? `at Identity Labs, ${place}` : 'at Identity Labs';
   return (
-    <div className={type === 'mono' ? 'ed' : `ed ed-${type === 'reading' ? 'read' : 'plain'}`}>
+    <div className={`${type === 'mono' ? 'ed' : `ed ed-${type === 'reading' ? 'read' : 'plain'}`}${marks === 'ink' ? ' ed-ink' : ''}`}>
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.theme='light'" }} />
       <span className="s2-flow" hidden />
       <HtmlMark name="s2" />
@@ -103,14 +112,18 @@ export default function EdRole({ title, cover, type = 'plain', apply = true, chi
       </div>
       <div className="frame lg-veil" aria-hidden="true" />
 
-      <header className="ed-hero">
-        <div className="frame ed-cover">
-          <DitherClip src={cover.src} focus={cover.focus ?? [0.5, 0.5]} tone={cover.tone ?? [0, 0.4]} rate={cover.rate ?? 1} ink={INK} label="" />
-        </div>
+      {/* the page's own content, at least 90% of a screen tall: on a short posting the footer shows in the screen's last tenth */}
+      <div className="ed-page">
+      <header className={cover ? 'ed-hero' : 'ed-hero ed-hero--bare'}>
+        {cover && (
+          <div className="frame ed-cover">
+            <DitherClip src={cover.src} focus={cover.focus ?? [0.5, 0.5]} tone={cover.tone ?? [0, 0.4]} rate={cover.rate ?? 1} ink={INK} label="" />
+          </div>
+        )}
         <div className="ed-hero-text">
           <a className="ed-back" href="/careers"><span aria-hidden="true">←</span> Careers</a>
-          <h1 className="ed-title"><span>{title}</span><span className="ed-pale">at Identity Labs</span></h1>
-          {apply && <Ctas title={title} />}
+          <h1 className="ed-title"><span>{title}</span><span className="ed-pale">{at}</span></h1>
+          {apply && <Ctas title={title} email={email} />}
         </div>
       </header>
 
@@ -118,12 +131,13 @@ export default function EdRole({ title, cover, type = 'plain', apply = true, chi
         <article className="ed-article">{children}</article>
       </div>
 
-      {apply && (
+      {apply && end && (
         <section className="ed-end" aria-label="Apply">
-          <p className="ed-end-title">{title}<span className="ed-pale">at Identity Labs</span></p>
-          <Ctas title={title} />
+          <p className="ed-end-title">{title}<span className="ed-pale">{at}</span></p>
+          <Ctas title={title} email={email} />
         </section>
       )}
+      </div>
       <EdLightbox />
       <SiteFooter layout="fib" />
       <SiteChrome />
