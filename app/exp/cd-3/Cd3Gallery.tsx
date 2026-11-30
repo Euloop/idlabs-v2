@@ -5,13 +5,14 @@ import OptionTabs, { useOption } from '../../../components/flow/OptionTabs';
 import type { Clip } from '../cd/CdGallery';
 import Cd3Reel from './Cd3Reel';
 import Cd3Burst from './Cd3Burst';
+import Cd3Flat from './Cd3Flat';
 
-/* The claim and the clips, in one of two versions, switched by the option tabs shown while the
-   section is pinned (?gallery=reel|collage): the reel turning past (Cd3Reel) or the collage bursting
-   out of one card (Cd3Burst). */
+/* The claim and the clips, in one of five versions, switched by the option tabs shown while the
+   section is pinned (?gallery=reel|strip|tall|collage|grid): the reel turning past (Cd3Reel) or the collage bursting
+   out of one card (Cd3Burst), or the plain gallery in the page (Cd3Flat). The joined reels and the collage have the claim centred as cd-2's. */
 
-type G = 'reel' | 'collage';
-const OPTS: [G, string][] = [['reel', 'Reel'], ['collage', 'Collage']];
+type G = 'reel' | 'strip' | 'tall' | 'collage' | 'grid';
+const OPTS: [G, string][] = [['reel', 'Reel'], ['strip', 'Joined'], ['tall', 'Joined, tall'], ['collage', 'Collage'], ['grid', 'Gallery']];
 
 export default function Cd3Gallery({ clips, head }: { clips: Clip[]; head: ReactNode }) {
   const [g, pick] = useOption<G>('gallery', OPTS, 'reel');
@@ -26,7 +27,11 @@ export default function Cd3Gallery({ clips, head }: { clips: Clip[]; head: React
   }, [g]);
   return (
     <>
-      {g === 'reel' ? <Cd3Reel key="reel" clips={clips} head={head} /> : <Cd3Burst key="collage" clips={clips} head={head} />}
+      {g === 'reel' && <Cd3Reel key="reel" clips={clips} head={head} />}
+      {g === 'strip' && <Cd3Reel key="strip" clips={clips} head={head} joined="solo" />}
+      {g === 'tall' && <Cd3Reel key="tall" clips={clips} head={head} joined="tall" />}
+      {g === 'collage' && <Cd3Burst key="collage" clips={clips} head={head} />}
+      {g === 'grid' && <Cd3Flat key="grid" clips={clips} head={head} />}
       <OptionTabs
         groups={[{ label: 'Gallery', options: OPTS, value: g, onChange: (v) => pick(v as G) }]}
         selector=".cd3-gallery .cd3-reel" label="Gallery options" />

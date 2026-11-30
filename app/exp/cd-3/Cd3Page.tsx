@@ -6,8 +6,10 @@ import LoopVideo from '../cd/LoopVideo';
 import Cd3Grid from './Cd3Grid';
 import Cd3Props from './Cd3Props';
 import Cd3Scroll from './Cd3Scroll';
+import Cd3Stage from './Cd3Stage';
 import Cd3Wrap from './Cd3Wrap';
 import Cd3Clapper from './Cd3Clapper';
+import Cd3Names from './Cd3Names';
 import Cd3Gallery from './Cd3Gallery';
 import '../cd/cd.css';
 import './cd3.css';
@@ -27,10 +29,12 @@ const SHOWN = ['SpaceX', 'OpenAI', 'Andreessen Horowitz', 'Sequoia', 'Lightspeed
 /* Words for the text animations (cd.css [data-reveal]: each word in a clip box, the inside rising),
    numbered on from `from` so a block's words follow one another. tone="ink" words fill from grey to ink
    with the block's scroll progress (--p, Cd3Scroll), word k of n at its turn (cd3.css .cd3-ink). */
-function T({ text, from = 0, tone }: { text: string; from?: number; tone?: 'ink' }) {
+// breakAt: a line break (.cd3-br) before that word
+function T({ text, from = 0, tone, breakAt }: { text: string; from?: number; tone?: 'ink'; breakAt?: number }) {
   const words = text.split(' ');
   const body = words.map((w, k) => (
     <Fragment key={k}>
+      {k === breakAt && <br className="cd3-br" />}
       <span className="cd-w">
         <span className="cd-wi" style={{ '--i': from + k, '--k': k } as CSSProperties}>{w}</span>
       </span>
@@ -50,13 +54,18 @@ export default function Cd3Page() {
       <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
       <CdReveal />
       <Cd3Scroll />
+      <Cd3Stage />
       <Cd3Grid />
+      <Cd3Names />
       <a className="wordmark cd-mark" href="/" aria-label="Identity Labs home">
         <span>Identity</span>
         <span className="wm-space"> </span>
         <em>Labs</em>
       </a>
 
+      {/* the headline and the clients take turns on one pinned screen (Cd3Stage) */}
+      <div className="cd3-stage">
+      <div className="cd3-pin">
       {/* 1. the headline, at the foot of the first screen */}
       <section className="cd3-grid cd3-hero" data-r="0 -0.6">
         <div className="cd3-span cd3-hero-in">
@@ -80,6 +89,9 @@ export default function Cd3Page() {
         </p>
       </section>
 
+      </div>
+      </div>
+
       {/* 3. the claim and the gallery */}
       <section className="cd3-grid cd3-work" aria-label="Behind the scenes" data-step="">
         {/* the claim, pinned at the top of the screen with the clips as a reel turning past under it
@@ -90,9 +102,13 @@ export default function Cd3Page() {
             clips={CLIPS}
             head={
               <p className="cd3-lead" data-reveal="" style={d0(0, 22)} data-p="0.8 0.3">
-                <T text="We’re the only company in the world with the ability and track record to guarantee" />{' '}
-                <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" /></a>
-                <T text=". Our creative process is downstream of this." from={22} />
+                {/* the breaks (.cd3-br) are for the centred settings: the lines as /exp/cd-2's */}
+                <T text="We’re the only company in the world" /><br className="cd3-br" />{' '}
+                <T text="with the ability and track record to" from={7} /><br className="cd3-br" />{' '}
+                <T text="guarantee" from={14} />{' '}
+                <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" breakAt={5} /></a>
+                <T text=". Our creative process is" from={22} /><br className="cd3-br" />{' '}
+                <T text="downstream of this." from={27} />
               </p>
             }
           />
