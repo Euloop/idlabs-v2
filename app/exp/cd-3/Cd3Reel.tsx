@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import CdGallery, { type Clip } from '../cd/CdGallery';
+import { clipsFrom, leadIn } from './Cd3Stage';
 
 /* The gallery as a reel (2026-11-27): the behind-the-scenes clips in one row on the inside of a cylinder
    round the viewer, after Jesper Landberg's portfolio (the row turning past, the cards flexing with the
@@ -14,7 +15,9 @@ import CdGallery, { type Clip } from '../cd/CdGallery';
    smoothed scroll speed bows the cards' middles back and grows the fringe; at rest they settle flat.
    The cards draw into a framebuffer, then one pass over the screen bends it a little like a wide lens
    and splits the colours towards the edges. The clips are the cards' textures: only the ones on screen
-   play and upload. Phones, reduced motion and no WebGL get /exp/cd's gallery (.cd3-reel-flat). */
+   play and upload. `joined`: one band instead, every card the same height on the same line and edge to
+   edge with the next, the lead centred: 'solo', the lead alone mid-screen, then the band alone (Cd3Stage
+   has the stop between); 'tall', the lead small above a taller band. Phones, reduced motion and no WebGL get /exp/cd's gallery (.cd3-reel-flat). */
 
 const SPEED = 1.6; // px of row per px of scroll
 const SEG_X = 48, SEG_Y = 12;
@@ -51,7 +54,7 @@ const FRAG = `
 precision mediump float;
 uniform sampler2D uTex;
 uniform vec2 uCover, uSize;
-uniform float uRad, uHas;
+uniform float uRad, uHas, uBleed; // uBleed: px past its sides a card stays solid (joined: no seams)
 varying vec2 vUv;
 varying float vLit;
 void main(){
@@ -60,6 +63,7 @@ void main(){
   // the cards at the sides catch the light as they turn towards you
   c=mix(c,vec3(1.),vLit*.16);
   vec2 q=abs(vUv-.5)*uSize-(uSize*.5-uRad);
+  q.x-=uBleed;
   float d=length(max(q,0.))+min(max(q.x,q.y),0.)-uRad;
   float a=1.-smoothstep(-.75,.75,d);
   gl_FragColor=vec4(c*a,a);
@@ -97,7 +101,7 @@ void main(){
 
 const aspect = (r: string) => { const [w, h] = r.split('/').map(Number); return w / h; };
 
-export default function Cd3Reel({ clips, head }: { clips: Clip[]; head?: ReactNode }) {
+export default function Cd3Reel({ clips, head, joined }: { clips: Clip[]; head?: ReactNode; joined?: 'solo' | 'tall' }) {
   const root = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
 
@@ -122,7 +126,7 @@ export default function Cd3Reel({ clips, head }: { clips: Clip[]; head?: ReactNo
     const card = prog(VERT, FRAG), post = prog(POST_V, POST_F);
     if (!card || !post) { off(); return; }
     const U = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n);
-    const cu = Object.fromEntries(['uRes', 'uBox', 'uR', 'uD', 'uVel', 'uTex', 'uCover', 'uSize', 'uRad', 'uHas'].map((n) => [n, U(card, n)]));
+    const cu = Object.fromEntries(['uRes', 'uBox', 'uR', 'uD', 'uVel', 'uTex', 'uCover', 'uSize', 'uRad', 'uHas', 'uBleed'].map((n) => [n, U(card, n)]));
     const pu = Object.fromEntries(['uScene', 'uAspect', 'uBarrel', 'uFringe', 'uPx'].map((n) => [n, U(post, n)]));
 
     // the card mesh (unit square, fine across so it curves smoothly)
@@ -192,13 +196,13 @@ export default function Cd3Reel({ clips, head }: { clips: Clip[]; head?: ReactNo
       R = W * 0.82; D = W * 0.95;
       // the room under the lead: the cards are sized to it and centred in it
       const head = el.querySelector<HTMLElement>('.cd3-reel-head');
-      const T = head ? Math.min(H * 0.5, head.getBoundingClientRect().bottom - r.top) : 0;
+      const T = head && joined !== 'solo' ? Math.min(H * 0.5, head.getBoundingClientRect().bottom - r.top) : 0;
       const room = H - T;
-      ch = Math.min(room * 0.5, W * 0.17);
-      gap = 64 * u;
+      ch = joined === 'solo' ? Math.min(H * 0.6, W * 0.34) : joined ? Math.min(room * 0.68, W * 0.36) : Math.min(room * 0.5, W * 0.17);
+      gap = joined ? 0 : 64 * u;
       let x = 0;
       cards.forEach((c, i) => {
-        c.h = ch * SIZE[i % 7]; c.w = c.h * c.ar; c.y = T / 2 + room * LIFT[i % 7];
+        c.h = joined ? ch : ch * SIZE[i % 7]; c.w = c.h * c.ar; c.y = T / 2 + (joined ? 0 : room * LIFT[i % 7]);
         c.x = x; x += c.w + gap * (0.6 + ((i * 5) % 7) / 7.5); // the gaps vary too
       });
       // the row starts and ends with its outer card's edge on the margin as drawn (the cylinder grows
@@ -213,7 +217,7 @@ export default function Cd3Reel({ clips, head }: { clips: Clip[]; head?: ReactNo
       const lo = back(W / 2 - m);
       edge = back(W / 2 + 24);
       s0 = -(W / 2 - lo); s1 = total - W / 2 - lo;
-      el.style.height = `${H + (s1 - s0) / SPEED}px`;
+      el.style.height = `${H + leadIn(joined === 'solo') + (s1 - s0) / SPEED}px`;
     };
 
     let raf = 0, visible = false, prev = NaN, vel = 0;
@@ -221,8 +225,14 @@ export default function Cd3Reel({ clips, head }: { clips: Clip[]; head?: ReactNo
       raf = 0;
       if (!fbo) return;
       const rr = el.getBoundingClientRect();
-      const travel = rr.height - H;
-      const p = travel > 0 ? Math.min(1, Math.max(0, -rr.top / travel)) : 0;
+      const wait = leadIn(joined === 'solo'); // the claim comes in first
+      // not shown yet: draw and play nothing while the text moves
+      if (wait && -rr.top < clipsFrom(joined === 'solo')) {
+        for (const c of cards) if (c.on) { c.on = false; c.v.pause(); }
+        return;
+      }
+      const travel = rr.height - H - wait;
+      const p = travel > 0 ? Math.min(1, Math.max(0, (-rr.top - wait) / travel)) : 0;
       const s = s0 + (s1 - s0) * p;
       const ds = Number.isNaN(prev) ? 0 : s - prev;
       prev = s;
@@ -239,7 +249,8 @@ export default function Cd3Reel({ clips, head }: { clips: Clip[]; head?: ReactNo
       gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(cu.uRes, W, H); gl.uniform1f(cu.uR, R); gl.uniform1f(cu.uD, D); gl.uniform1f(cu.uVel, vel);
       gl.uniform1i(cu.uTex, 0); gl.activeTexture(gl.TEXTURE0);
-      const rad = Math.max(2, 3 * (W / 1280));
+      const rad = joined ? 0 : Math.max(2, 3 * (W / 1280));
+      gl.uniform1f(cu.uBleed, joined ? 2 : 0);
       let playing = false;
       for (const c of cards) {
         const X = c.x - s - W / 2 + c.w / 2;
@@ -322,10 +333,10 @@ export default function Cd3Reel({ clips, head }: { clips: Clip[]; head?: ReactNo
       if (ftex) gl.deleteTexture(ftex);
       if (fbo) gl.deleteFramebuffer(fbo);
     };
-  }, [clips]);
+  }, [clips, joined]);
 
   return (
-    <div className="cd3-reel" ref={root}>
+    <div className={joined ? `cd3-reel cd3-strip cd3-${joined}` : 'cd3-reel'} ref={root}>
       {/* the lead holds the top of the pinned screen; the row runs under it */}
       <div className="cd3-reel-pin">
         <div className="cd3-reel-head">{head}</div>

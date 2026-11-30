@@ -20,7 +20,9 @@ export default function Cd3Scroll() {
     const tick = () => {
       raf = 0;
       const h = window.innerHeight;
+      const staged = document.documentElement.classList.contains('cd3-staged');
       for (const { el, p, r } of items) {
+        if (staged && el.closest('.cd3-reel-head')) continue; // the claim's ink is the stage's (Cd3Stage)
         const top = el.getBoundingClientRect().top;
         if (p) el.style.setProperty('--p', prog(top, h, p).toFixed(4));
         if (r) el.style.setProperty('--r', prog(top, h, r).toFixed(4));

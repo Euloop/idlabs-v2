@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Matter from 'matter-js';
 import HULLS from './props.json';
+import { stage } from './Cd3Stage';
 
 /* A creative director's things — a camera, a clapperboard, a fashion tag, a stack of books, dice, a
    mixtape — dropped as rigid bodies (Matter.js) onto the headline, each to its own place along the first
@@ -103,7 +104,9 @@ export default function Cd3Props() {
     };
     const run = () => { if (!running) { running = true; last = 0; acc = 0; raf = requestAnimationFrame(frame); } };
 
-    const build = (instant: boolean) => {
+    // the words are measured at rest, whatever the scroll has done to them (Cd3Stage)
+    const build = (instant: boolean) => { stage.rest(); drop(instant); stage.draw(); };
+    const drop = (instant: boolean) => {
       cancelAnimationFrame(raf); running = false;
       timers.splice(0).forEach(clearTimeout);
       stopWatch();

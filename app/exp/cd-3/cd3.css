@@ -3,7 +3,7 @@
 
    The grid: 12 columns between 64px margins with 12px gutters at the frames' 1280 wide, all of it scaling
    with the window (--u is one frame pixel), so the lines break as the frames do at any desktop width.
-   Type: Season Mix 66px for the headline and the clients (line 1.17; the names opened to 1.36), 50px for
+   Type: Season Mix 66px for the headline (line 1.17), 48px for the clients (2026-11-30, from 66; opened to 1.36), 40px for
    the long statements (1.24), tracked -1% to -1.5%: the labs' display type all sits between -1% and -3% (measured
    2026-11-27: Linear 72px at -2.2%, Cursor 72px at -3%, Stripe Press 138px at -3%, OpenAI 48px at
    -3%); Season Mix is already tight, so the lightest end. Two tones as the frames: grey set-up, ink point.
@@ -18,8 +18,9 @@
   --u: calc(100vw / 1280);
   --m: calc(64 * var(--u));
   --g: calc(12 * var(--u));
-  --d1: calc(66 * var(--u));
-  --d2: calc(50 * var(--u));
+  --dh: calc(66 * var(--u)); /* the headline */
+  --d1: clamp(34px, calc(48 * var(--u)), 64px);
+  --d2: clamp(30px, calc(40 * var(--u)), 54px);
   --ink: #4a4a4a;
   --soft: #9b9b9b;
   --label: #8a8a8a;
@@ -48,7 +49,7 @@
 .cd.cd3 .cd-mark { position: fixed; z-index: 30; color: #b5b5b5; mix-blend-mode: difference; }
 
 /* type */
-.cd3-display { margin: 0; font: 400 var(--d1)/1.17 var(--cd-serif); letter-spacing: -0.01em; color: var(--ink); }
+.cd3-display { margin: 0; font: 400 var(--dh)/1.17 var(--cd-serif); letter-spacing: -0.01em; color: var(--ink); }
 .cd3-lead { margin: 0; font: 400 var(--d2)/1.24 var(--cd-serif); letter-spacing: -0.015em; color: var(--soft); }
 .cd3-soft { color: var(--soft); }
 .cd3-lead a { color: inherit; text-decoration: none; }
@@ -216,7 +217,7 @@
 
 /* phones: 20px margins, the type by the screen's width */
 @media (max-width: 760px) {
-  .cd.cd3 { --m: 20px; --g: 10px; --d1: 10vw; --d2: 8.2vw; }
+  .cd.cd3 { --m: 20px; --g: 10px; --dh: 10vw; --d1: 10vw; --d2: 8.2vw; }
   .cd3-hero { padding-bottom: 32px; }
   .cd3-clients { padding-top: 96px; padding-bottom: 40px; }
   .cd.cd3 .cd-names.cd3-names { margin-top: 12px; font-size: 9.2vw; line-height: 1.3; }
@@ -243,4 +244,81 @@
 @media (hover: hover) and (pointer: fine) {
   .cd3-props img[data-on] { pointer-events: auto; cursor: grab; }
   .cd3-props[data-grabbing] img { cursor: grabbing; }
+}
+
+/* The text transitions between the headline, the clients and the claim (Cd3Stage; html.cd3-staged):
+   the first two stacked on one pinned screen, a screen of scroll from one to the next; the gallery's section overlapping the
+   stage's last screen, its own pin holding the claim for --cd3-lead screens more. */
+html.cd3-staged .cd3-stage { height: 245vh; height: 245svh; } /* 1 + its run, 1 + OUT screens */
+html.cd3-staged .cd3-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+html.cd3-staged .cd3-pin > section { position: absolute; inset: 0; pointer-events: none; will-change: transform, opacity, filter; }
+html.cd3-staged .cd3-pin > section[data-on] { pointer-events: auto; }
+html.cd3-staged .cd3-clients { opacity: 0; }
+html.cd3-staged .cd3 .cd-names.cd3-names[data-reveal] > li { opacity: 1; translate: none; transition: none; }
+
+html.cd3-staged .cd.cd3 .cd3-work.cd3-grid { margin-top: -100vh; margin-top: -100svh; padding-top: 0; }
+/* over the clients while still unseen: lets the pointer through until the claim is in */
+html.cd3-staged .cd3-work:not([data-here]), html.cd3-staged .cd3-work:not([data-here]) * { pointer-events: none; }
+html.cd3-staged .cd3 [data-moving] .cd3-hl, html.cd3-staged .cd3 [data-moving] .cd3-ink { animation: none; }
+html.cd3-staged .cd3-reel-gl { opacity: var(--gl, 0); }
+/* the claim in the page (collage, phones): held mid-screen as it comes in, then it scrolls on */
+html.cd3-staged .cd.cd3 .cd3-reel .cd3-reel-head { display: block; height: calc((1 + var(--cd3-lead)) * 100vh); margin: 0; }
+html.cd3-staged .cd3-reel .cd3-reel-head > .cd3-lead { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; align-content: center; }
+@media (min-width: 761px) {
+  html.cd3-staged .cd3-burst { height: calc(420vh + var(--cd3-lead) * 100vh); }
+  /* the reel holds it at the top of its own pinned screen */
+  html.cd3-staged .cd.cd3 .cd3-reel:not([data-off]):not(.cd3-burst) .cd3-reel-head { display: grid; height: auto; }
+  html.cd3-staged .cd3-reel:not([data-off]):not(.cd3-burst) .cd3-reel-head > .cd3-lead { position: static; min-height: 0; }
+}
+
+/* the claim at /exp/cd-2's size (its --cd2-head: 48px, less on short screens; 28px on phones) */
+.cd3-gallery .cd3-lead { font-size: clamp(30px, 5.4svh, 48px); }
+@media (max-width: 640px) { .cd3-gallery .cd3-lead { font-size: 28px; } }
+
+/* the plain gallery (Cd3Flat): the claim held at the top while it comes in, the clips rising in right
+   under it, so its stop shows both */
+html.cd3-staged .cd.cd3 .cd3-flat .cd3-reel-head { height: auto; margin: 0; }
+html.cd3-staged .cd3-flat .cd3-reel-head::after { content: ''; display: block; height: calc(var(--cd3-lead) * 100vh); }
+html.cd3-staged .cd3-flat .cd3-reel-head > .cd3-lead { min-height: 0; padding-top: max(96px, calc(96 * var(--u))); }
+html.cd3-staged .cd3-flat .cd3-reel-flat { padding-top: calc(64 * var(--u)); opacity: var(--gl, 0); }
+
+/* centred, as /exp/cd-2: the claim in the collage and the joined reel, its lines broken as there; and
+   the clients by their tabs (Cd3Names) */
+.cd3-br { display: none; }
+.cd3-burst .cd3-lead, .cd3-strip .cd3-lead { text-align: center; line-height: 1.3; letter-spacing: 0; }
+@media (min-width: 641px) { .cd3-burst .cd3-br, .cd3-strip .cd3-br { display: inline; } }
+@media (min-width: 761px) { .cd-js .cd3-strip.cd3-reel:not([data-off]) .cd3-reel-head { padding-top: max(84px, 11svh); } }
+
+html[data-cd3-names='center'] .cd3-clients { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 0; }
+html:not(.cd3-staged)[data-cd3-names='center'] .cd3-clients { position: relative; }
+html[data-cd3-names='center'] .cd3-clients > .cd3-label { text-align: center; font-size: 12px; }
+html[data-cd3-names='center'] .cd.cd3 .cd-names.cd3-names {
+  --cd-name: clamp(30px, 5.4svh, 48px);
+  width: min(calc(var(--cd-name) * 14.8), 100%); margin: 16px 0 0; padding-left: 0.3em; justify-content: center;
+  font-size: var(--cd-name); line-height: 1.5; letter-spacing: 0;
+}
+html[data-cd3-names='center'] .cd3-names .cd-logo { left: calc(50% - 0.15em); translate: -50% -50%; }
+html[data-cd3-names='center'] .cd3-names .cd-logo-ink { -webkit-mask-position: center; mask-position: center; }
+html[data-cd3-names='center'] .cd3-clients > .cd3-note { position: absolute; left: 50%; bottom: 72px; translate: -50% 0; width: min(760px, 100% - 2 * var(--m)); padding: 0; }
+@media (max-width: 760px) {
+  html[data-cd3-names='center'] .cd.cd3 .cd-names.cd3-names { --cd-name: 28px; }
+}
+
+/* the clients' tabs: options.css hides bars where the page has no theme, bar the ones it names */
+html:not([data-theme]) :is(.opt-tabs[aria-label='Clients options'], .opt-tabs-open[aria-label='Open Clients options'])[data-on] { opacity: 1; visibility: visible; pointer-events: auto; }
+.cd.cd3 .cd3-clients { padding-bottom: max(72px, calc(36 * var(--u))); } /* the note clear of them */
+
+/* centred: Andreessen Horowitz alone on the second line, Sequoia opening the third. By its margins, too
+   wide for a neighbour, so the pointer is still only over the name. Phones break so on their own. */
+@media (min-width: 641px) {
+  html[data-cd3-names='center'] .cd3-names > li:nth-child(3) { margin-inline: 1.9em; }
+}
+
+/* the joined reels: solo, the claim mid-screen, the band rising in once it has gone; tall, the claim
+   small at the top, the room going to the band */
+@media (min-width: 761px) {
+  html.cd3-staged .cd.cd3 .cd3-solo.cd3-reel:not([data-off]):not(.cd3-burst) .cd3-reel-head { height: 100%; padding-block: 0; align-content: center; }
+  html.cd3-staged .cd3-solo .cd3-reel-gl { translate: 0 calc((1 - var(--gl, 0)) * 60px); }
+  .cd3-tall .cd3-lead { font-size: clamp(18px, 2.3svh, 24px); line-height: 1.35; }
+  .cd-js .cd3-tall.cd3-reel:not([data-off]) .cd3-reel-head { padding-top: max(84px, 9.5svh); }
 }
