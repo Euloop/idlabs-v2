@@ -285,9 +285,25 @@ html[data-footer]:not([data-over-footer]):has(.fff-low):not(:has(main.lg, .ed)) 
   .chrome-nav { right: calc(25px - var(--pad)); }
 }
 
-/* The wordmark centred in the header (2026-11-17), while the nav is off (SiteChrome.tsx): no side inset. */
+/* The wordmark centred in the header (2026-11-17): no side inset. Since 2026-12-01 the nav at the corners
+   (SiteChrome.tsx): Launches at the left, Careers at the right, each where .chrome-nav sits (the right corner,
+   25px in from the frame's rule), the left one mirrored. */
 .chrome .s2-header { justify-content: center; }
 .chrome .s2-header .wordmark { margin-left: 0 !important; margin-right: 0; }
+.chrome-nav.chrome-side--l { right: auto; left: calc(-5 * var(--px)); }
+@media (min-width: 560px) { .chrome-nav.chrome-side--l { left: calc(25px - var(--pad)); } }
+@media (max-width: 559px) { .chrome-nav.chrome-side { display: none; } } /* phones: the wordmark alone (2026-12-01) */
+.chrome-side a { display: block; padding: 14px 12px; margin: -14px -12px; text-decoration: none; } /* a 44px tap target, the line unmoved */
+.chrome-side .roll { display: block; }
+/* dull at rest, the wordmark's own grey on hover (2026-12-01): a colour change, no roll. The tones by ground: light
+   pages, then the dark ones (the hero, night sections, over the footer or a dark section); /launches sets its own
+   under its blend (launches-float.css) */
+:root { --nav-dull: #7a7a7a; --nav-on: #ebebeb; }
+html[data-theme='light']:not([data-over-dark]):not([data-over-footer]),
+html[data-hero='light']:not([data-theme='night']):not([data-over-dark]):not([data-over-footer]) { --nav-dull: #a6a6a6; --nav-on: #4a4a4a; }
+.chrome .chrome-nav.chrome-side .roll { color: var(--nav-dull) !important; transition: color 200ms ease; }
+.chrome .chrome-nav.chrome-side a:is(:hover, :focus-visible) .roll { color: var(--nav-on) !important; }
+.chrome .chrome-nav.chrome-side .roll-track { transform: none !important; }
 
 /* Phones (2026-11-23): the wordmark always on screen, over a slim veil (SiteChrome.tsx, .chrome-veil): the
    page's ground (white; the dark ground in night sections and a dark hero) solid to the wordmark's foot, then

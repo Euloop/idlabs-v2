@@ -93,6 +93,11 @@ export default function SiteChrome() {
           {/* Back to the home page's hero without the loader (2026-11-17): on / it scrolls up, no reload;
               elsewhere it leaves a one-time flag that StartLoader's boot script reads to skip the loader.
               A reload or a fresh visit still plays it. New-tab clicks are left alone. */}
+          {/* The nav (2026-12-01): Launches at the left corner, Careers at the right, the wordmark centred between
+              them (the wordmark left and Careers alone at the right looked off balance). Manifesto still off. */}
+          <nav className="chrome-nav chrome-side chrome-side--l" aria-label="Launches">
+            <a href="/launches" aria-label="Launches"><span className="roll" aria-hidden="true"><span className="roll-track"><span>Launches</span><span>Launches</span></span></span></a>
+          </nav>
           <a className="wordmark" href="/" aria-label="Identity Labs home" onClick={(e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             if (location.pathname === '/') {
@@ -106,8 +111,9 @@ export default function SiteChrome() {
             <span className="wm-space"> </span>
             <em>Labs</em>
           </a>
-          {/* The nav (Manifesto, Careers) is off for now (2026-11-17), until those pages are written;
-              .chrome-nav's styles stay in sections.css for when it comes back. */}
+          <nav className="chrome-nav chrome-side chrome-side--r" aria-label="Careers">
+            <a href="/careers" aria-label="Careers"><span className="roll" aria-hidden="true"><span className="roll-track"><span>Careers</span><span>Careers</span></span></span></a>
+          </nav>
           <span className="tick tick-l" aria-hidden="true" />
           <span className="tick tick-r" aria-hidden="true" />
         </header>
