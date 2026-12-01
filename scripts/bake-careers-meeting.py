@@ -1,7 +1,7 @@
 # Bakes the user's photo of a small team meeting at a whiteboard, and their hand-coloured engraving of six men at
 # a round table over coffee (both 2026-12-01), as covers for the role pages,
 # tried on /exp/role-covers; as bake-careers-tw.py: a grey tone map (0 ink .. 1 paper), 1800x600, dithered by DitherClip.
-#   python3 scripts/bake-careers-meeting.py <dir with meeting.png table.png> public/assets/careers/covers
+#   python3 scripts/bake-careers-meeting.py <dir with meeting.png table.png tavern.png> public/assets/careers/covers
 import sys, os, cv2, numpy as np
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -57,21 +57,40 @@ save('meeting-max.png', c)
 # surround, so the dark wall goes to paper and what's drawn on it (the men, the jugs) stays
 g0 = cv2.imread(os.path.join(SRC, 'table.png'), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
 g = cv2.bilateralFilter(cv2.GaussianBlur(g0, (0, 0), 2.2), 9, 0.08, 6)
-# the soft grey, darker in the mids (the look the user preferred), but each of the six faces kept sharp and set
-# apart (the user: everyone recognisable): within a soft oval on each face (its centre and size in the 1500x500
-# source) the photo less smoothed, stretched to its own range so eyes, noses and mouths go dark, and
-# lifted a little so the face reads as light against the grey wall and coats
-FACES = [(222, 125, 46, 62), (380, 165, 44, 60), (530, 118, 48, 62), (738, 92, 52, 62), (1160, 138, 46, 62), (1368, 210, 42, 56)]
-fine = cv2.GaussianBlur(g0, (0, 0), 1.2)
-yy, xx = np.mgrid[0:g0.shape[0], 0:g0.shape[1]].astype(np.float32)
-t = g.copy()
-for cx, cy, rx, ry in FACES:
-    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
-    m = np.clip((1.3 - d) / 0.65, 0, 1); m = m * m * (3 - 2 * m)
-    lo, hi = np.percentile(fine[d < 1], (2, 98))
-    face = 0.7 * np.power(np.clip((fine - lo) / (hi - lo), 0, 1), 0.8) + 0.3 * g  # a little of the soft grey kept, so the faces sit in the picture
-    t = face * m + t * (1 - m)
-save('table.png', place(feather(np.power(np.clip((t - 0.1) / 0.85, 0, 1), 1.35), 0.06, 0.04, 0.1), H * 0.74))
+# the cover (redone 2026-12-01, to look like the CD cover: figures drawn on a light ground, ~70% of the width, the sides
+# faded). The soft grey before read as an even grain (nearly all of it mid tone). Now: the colour image flattened
+# (edge-preserving smoothing: the forms and their edges kept, the hatching gone), more so where the detail is all
+# horizontal lines (the wall's hatching: strong change down, little across); each flat form against a wide surround,
+# so the wall's even dark lifts to paper and the figures stay by their edges; the fine detail (faces, cups) laid back
+# on, but not over the hatching
+c0 = cv2.imread(os.path.join(SRC, 'table.png'))
+flat = lambda ss, sr: cv2.cvtColor(cv2.edgePreservingFilter(c0, flags=cv2.RECURS_FILTER, sigma_s=ss, sigma_r=sr), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+det = cv2.GaussianBlur(g0, (0, 0), 1.0); hp = det - cv2.GaussianBlur(det, (0, 0), 3)
+ex = cv2.GaussianBlur(cv2.Sobel(det, cv2.CV_32F, 1, 0, ksize=3) ** 2, (0, 0), 6)
+ey = cv2.GaussianBlur(cv2.Sobel(det, cv2.CV_32F, 0, 1, ksize=3) ** 2, (0, 0), 6)
+hatch = np.clip((ey / (ex + 1e-4) - 1.8) / 2.0, 0, 1)
+ff = flat(12, 0.25) * (1 - hatch) + flat(30, 0.45) * hatch
+n = ff / np.maximum(cv2.GaussianBlur(ff, (0, 0), 35), 1e-3)
+t = np.clip(np.power(np.clip((n - 0.35) / 0.85, 0, 1), 1.2) + 0.7 * hp * (1 - hatch), 0, 1)
+# framed as meeting-max: 74% of the width, centred on source row 225, so the engraving runs past the cover's top rule (no paper strip above it) and its heads (~40–230) to the table's front show
+e = lambda x: x * x * (3 - 2 * x); xs = np.arange(t.shape[1]) / (t.shape[1] - 1)
+t = 1 - (1 - t) * e(np.clip(np.minimum(xs, 1 - xs) / 0.06, 0, 1))[None, :]
+w = round(W * 0.74); s_ = w / t.shape[1]; big = cv2.resize(t, (w, round(t.shape[0] * s_)), interpolation=cv2.INTER_CUBIC)
+c = np.ones((H, W), np.float32); x0 = (W - w) // 2; y0 = round(H / 2 - 225 * s_)
+ys, ye = max(0, -y0), min(big.shape[0], H - y0); c[y0 + ys:y0 + ye, x0:x0 + w] = big[ys:ye]
+save('table.png', c)
 f = np.clip(g / np.maximum(cv2.GaussianBlur(g, (0, 0), 40), 1e-3), 0, 2)
 save('table-light.png', place(feather(np.clip((f - 0.45) / 0.65, 0, 1), 0.06, 0.04, 0.1), H * 0.74))
+# the user's painting (2026-12-01; 680x661): five men round a tavern table, one reading out from a newspaper. Framed as
+# meeting-max: the band from the standing man's head to the hands and glasses on the table (source rows 100–375) filling the cover's
+# visible ~370 of 600 rows, the sides faded. A dark painting (median 0.21): lifted so the wall is a light grey while the
+# dark coats and hats still outline the group and the faces stay brighter than the wall
+g = cv2.GaussianBlur(cv2.imread(os.path.join(SRC, 'tavern.png'), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255, (0, 0), 0.6)[:, 20:]  # the dark figure at the left edge cut
+t = np.power(np.clip((g - 0.05) / 0.65, 0, 1), 0.9)
+e = lambda x: x * x * (3 - 2 * x); xs = np.arange(t.shape[1]) / (t.shape[1] - 1)
+t = 1 - (1 - t) * e(np.clip(np.minimum(xs, 1 - xs) / 0.07, 0, 1))[None, :]
+s_ = 370 / (375 - 100); big = cv2.resize(t, (round(t.shape[1] * s_), round(t.shape[0] * s_)), interpolation=cv2.INTER_CUBIC)
+c = np.ones((H, W), np.float32); x0 = (W - big.shape[1]) // 2; y0 = round(H / 2 - 237 * s_)
+ys, ye = max(0, -y0), min(big.shape[0], H - y0); c[y0 + ys:y0 + ye, x0:x0 + big.shape[1]] = big[ys:ye]
+save('tavern.png', c)
 print('ok')

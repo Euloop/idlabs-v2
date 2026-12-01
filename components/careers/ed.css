@@ -289,9 +289,10 @@ html.ed-lb-open { overflow: hidden; }
 .ed-plain .ed-part:last-of-type { padding-bottom: 112px; }
 .ed-plain .ed-body { padding-bottom: 0; }
 .ed-plain .ed-end-title { border-top: 0; padding-top: 0; } /* the checklist above already ends on a rule: no second one */
-/* the exemplary assets: one column of ruled rows, as the shot list (no two columns, no ink rules) */
-.ed-plain .ed-ex { display: block; border-top: 1px solid var(--line); }
-.ed-plain .ed-ex li { display: grid; grid-template-columns: 40px 1fr; padding: 12px 0; border-top: 0; border-bottom: 1px solid var(--line); }
+/* the exemplary assets: one column of rows, no rules between or above them (2026-12-01; ruled like the shot list before) */
+.ed-plain .ed-ex { display: block; border-top: 0; }
+.ed-plain .ed-ex li { display: grid; grid-template-columns: 40px 1fr; padding: 4px 0; border-top: 0; border-bottom: 0; }
+.ed-plain .ed-ex > li:first-child { padding-top: 0; }
 /* a list ends on its last row, not on a rule under it */
 .ed-plain .ed-qs > li:last-child, .ed-plain .ed-board > li:last-child, .ed-plain .ed-shots > li:last-child,
 .ed-plain .ed-ex > li:last-child, .ed-plain .ed-check li:last-child { border-bottom: 0; }

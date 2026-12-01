@@ -38,8 +38,9 @@ const ROLES: { title: string; cands: Cand[] }[] = [
       { id: 'G', plate: '/assets/careers/covers/meeting-wide.png', tone: PT, note: 'The same, larger: the five round the table filling the cover’s height' },
       { id: 'G2', plate: '/assets/careers/covers/meeting-full.png', tone: PT, note: 'The same, rail to rail: the photo the cover’s full width, a band through the five faces' },
       { id: 'G3', plate: '/assets/careers/covers/meeting-max.png', tone: PT, note: 'The same, as wide as it goes with everyone in: the standing man’s head to the seated men’s shoulders' },
-      { id: 'H', plate: '/assets/careers/covers/table.png', tone: PT, note: 'Your image: an old engraving, six men round a table over coffee — the colour to grey' },
+      { id: 'H', plate: '/assets/careers/covers/table.png', tone: PT, note: 'Your image: an old engraving, six men round a table over coffee — drawn on a light ground, framed as the CD cover' },
       { id: 'I', plate: '/assets/careers/covers/table-light.png', tone: PT, note: 'The same, lighter: the wall’s hatching faded, the men and the table kept' },
+      { id: 'J', plate: '/assets/careers/covers/tavern.png', tone: PT, note: 'Your image: a painting, five men round a tavern table, one reading from the newspaper — framed as the CD cover' },
     ],
   },
   {
@@ -56,8 +57,9 @@ const ROLES: { title: string; cands: Cand[] }[] = [
       { id: 'I', plate: '/assets/careers/covers/meeting-wide.png', tone: PT, note: 'The same, larger: the five round the table filling the cover’s height' },
       { id: 'I2', plate: '/assets/careers/covers/meeting-full.png', tone: PT, note: 'The same, rail to rail: the photo the cover’s full width, a band through the five faces' },
       { id: 'I3', plate: '/assets/careers/covers/meeting-max.png', tone: PT, note: 'The same, as wide as it goes with everyone in: the standing man’s head to the seated men’s shoulders' },
-      { id: 'J', plate: '/assets/careers/covers/table.png', tone: PT, note: 'Your image: an old engraving, six men round a table over coffee — the colour to grey' },
+      { id: 'J', plate: '/assets/careers/covers/table.png', tone: PT, note: 'Your image: an old engraving, six men round a table over coffee — drawn on a light ground, framed as the CD cover' },
       { id: 'K', plate: '/assets/careers/covers/table-light.png', tone: PT, note: 'The same, lighter: the wall’s hatching faded, the men and the table kept' },
+      { id: 'L', plate: '/assets/careers/covers/tavern.png', tone: PT, note: 'Your image: a painting, five men round a tavern table, one reading from the newspaper — framed as the CD cover' },
     ],
   },
   {
@@ -86,8 +88,9 @@ const ROLES: { title: string; cands: Cand[] }[] = [
       { id: 'U', plate: '/assets/careers/covers/meeting-wide.png', tone: PT, note: 'The same, larger: the five round the table filling the cover’s height' },
       { id: 'U2', plate: '/assets/careers/covers/meeting-full.png', tone: PT, note: 'The same, rail to rail: the photo the cover’s full width, a band through the five faces' },
       { id: 'U3', plate: '/assets/careers/covers/meeting-max.png', tone: PT, note: 'The same, as wide as it goes with everyone in: the standing man’s head to the seated men’s shoulders' },
-      { id: 'V', plate: '/assets/careers/covers/table.png', tone: PT, note: 'Your image: an old engraving, six men round a table over coffee — the colour to grey' },
+      { id: 'V', plate: '/assets/careers/covers/table.png', tone: PT, note: 'Your image: an old engraving, six men round a table over coffee — drawn on a light ground, framed as the CD cover' },
       { id: 'W', plate: '/assets/careers/covers/table-light.png', tone: PT, note: 'The same, lighter: the wall’s hatching faded, the men and the table kept' },
+      { id: 'X', plate: '/assets/careers/covers/tavern.png', tone: PT, note: 'Your image: a painting, five men round a tavern table, one reading from the newspaper — framed as the CD cover' },
     ],
   },
 ];
