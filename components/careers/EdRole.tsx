@@ -22,7 +22,7 @@ import './ed.css';
 // in Season Mix 20/32px) or 'reading' (/exp/careers-type: the body in Inter 16px, sentence case; ed.css .ed-read)
 export type EdType = 'mono' | 'reading' | 'plain';
 
-export type Cover = { src: string; focus?: [number, number]; tone?: [number, number]; rate?: number };
+export type Cover = { full?: boolean; /* the image meets the cover's top and bottom rules */ src: string; focus?: [number, number]; tone?: [number, number]; rate?: number };
 
 const INK: [number, number, number] = [0.36, 0.36, 0.36]; // a soft grey: the covers stay light
 
@@ -116,7 +116,7 @@ export default function EdRole({ title, place, cover, email = [CAREERS_EMAIL], t
       <div className="ed-page">
       <header className={cover ? 'ed-hero' : 'ed-hero ed-hero--bare'}>
         {cover && (
-          <div className="frame ed-cover">
+          <div className={cover.full ? 'frame ed-cover ed-cover--full' : 'frame ed-cover'}>
             <DitherClip src={cover.src} focus={cover.focus ?? [0.5, 0.5]} tone={cover.tone ?? [0, 0.4]} rate={cover.rate ?? 1} ink={INK} label="" />
           </div>
         )}

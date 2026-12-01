@@ -187,6 +187,17 @@ html.ed-lb-open { overflow: hidden; }
   .ed-body { padding-top: 8px; }
 }
 
+/* a cover whose image meets its top and bottom rules (`full`): the white band behind the fixed wordmark (legal.css
+   .lg-veil, else solid to 64px and gone by 96px) ends at the cover's top, so it doesn't fade the image or hide the rule */
+.ed:has(.ed-cover--full) { --cover-top: 80px; }
+.ed:has(.ed-cover--full) .ed-hero { padding-top: var(--cover-top); }
+.ed:has(.ed-cover--full) .frame.lg-veil::before { bottom: auto; height: var(--cover-top); background: linear-gradient(#fff calc(var(--cover-top) - 16px), rgb(255 255 255 / 0)); }
+@media (max-height: 900px) and (min-width: 641px) {
+  .ed:has(.ed-cover--full) { --cover-top: 64px; } /* clear of the wordmark; the 16px taken back under the title */
+  .ed:has(.ed-cover--full) .ed-hero { padding-bottom: 32px; }
+}
+@media (max-width: 640px) { .ed:has(.ed-cover--full) { --cover-top: 72px; } }
+
 /* ── the reading type (/exp/careers-type, 2026-11-28): minimal. The text in Inter 16px, sentence case, one
    ink; nothing set apart by rules, boxes, highlights or quote lines — the lines the posting sets apart
    are plain paragraphs in black. Season Mix only for the title (32px) and the step heads (20px); Plex
