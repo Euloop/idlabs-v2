@@ -1,5 +1,6 @@
 'use client';
 
+import { NO_HD } from './LaunchesReel';
 import { useEffect, useRef, useState } from 'react';
 import { PICTURED, slug, type Launch } from './LaunchesCloud';
 import './launches-slides.css';
@@ -14,7 +15,7 @@ import './launches-slides.css';
    All 16:9. Drag to move (both); the buttons wrap around at the ends. Arrow keys work while a
    button has focus. */
 
-const SLIDES = PICTURED.filter((l) => l.reach).sort((a, b) => parseFloat(b.reach!) - parseFloat(a.reach!));
+const SLIDES = PICTURED.filter((l) => l.reach && !NO_HD.has(slug(l))).sort((a, b) => parseFloat(b.reach!) - parseFloat(a.reach!));
 
 /* each client's logo (drawn white over the picture). The ones in /assets/clients were taken from
    the clients' own sites (Pocket FM: the wordmark, without its seasonal icon). Clients without

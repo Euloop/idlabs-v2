@@ -40,7 +40,7 @@ function Card({ l, n }: { l: Launch; n: number }) {
   const vref = useRef<HTMLVideoElement>(null);
   const on = () => { setHot(true); vref.current?.play().catch(() => {}); };
   const off = () => { setHot(false); vref.current?.pause(); };
-  const label = `${l.client}${l.what ? ` — ${l.what}` : ''}${l.reach ? `, ${l.reach} views on X` : ''}`;
+  const label = `${l.client}${l.what ? ` — ${l.what}` : ''}${l.reach ? `, ${l.reach} views` : ''}`;
   const body = (
     <>
       <div className="lsel-media">

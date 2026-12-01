@@ -15,7 +15,7 @@ import { LAUNCH_VIDEO } from './launch-videos';
    launch the field zoomed into. */
 /* the big picture of a launch: its HD file, or (the launches without one: the reel on /launches shows them all)
    its usual one */
-const NO_HD = new Set(['anything', 'enterpret', 'freehand', 'lindy', 'lovable-agent-launch', 'superblocks', 'triple-whale']);
+export const NO_HD = new Set(['anything', 'enterpret', 'freehand', 'lindy', 'lovable-agent-launch', 'superblocks', 'triple-whale']);
 const HD = (l: Launch) => (NO_HD.has(slug(l)) ? `/assets/launches/${slug(l)}.webp` : `/assets/launches/hd/${slug(l)}.webp`);
 export const REEL: Launch[] = PICTURED.filter((l) => l.reach).sort((a, b) => parseFloat(b.reach!) - parseFloat(a.reach!));
 
