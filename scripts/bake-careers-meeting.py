@@ -1,0 +1,77 @@
+# Bakes the user's photo of a small team meeting at a whiteboard, and their hand-coloured engraving of six men at
+# a round table over coffee (both 2026-12-01), as covers for the role pages,
+# tried on /exp/role-covers; as bake-careers-tw.py: a grey tone map (0 ink .. 1 paper), 1800x600, dithered by DitherClip.
+#   python3 scripts/bake-careers-meeting.py <dir with meeting.png table.png> public/assets/careers/covers
+import sys, os, cv2, numpy as np
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+W, H = 1800, 600
+
+def feather(t, fx=0.16, fy=0.16, bottom=None):
+    """a wide, eased fade to paper at the edges, so the photo dissolves into the page rather than stopping in a box"""
+    h, w = t.shape
+    e = lambda x: x * x * (3 - 2 * x)
+    x = np.arange(w) / (w - 1); y = np.arange(h) / (h - 1)
+    rx = e(np.clip(np.minimum(x, 1 - x) / fx, 0, 1))[None, :]
+    fb = fy if bottom is None else bottom
+    ry = e(np.clip(np.minimum(y / fy, (1 - y) / fb), 0, 1))[:, None]
+    return 1 - (1 - t) * (rx * ry)
+
+def place(t, h, cx=0.5):
+    s = h / t.shape[0]
+    t = cv2.resize(t, (round(t.shape[1] * s), round(h)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    c = np.ones((H, W), np.float32)
+    x0 = round(cx * W - t.shape[1] / 2); y0 = round((H - t.shape[0]) / 2)
+    xs, ys = max(0, -x0), max(0, -y0); xe, ye = min(t.shape[1], W - x0), min(t.shape[0], H - y0)
+    c[y0 + ys:y0 + ye, x0 + xs:x0 + xe] = t[ys:ye, xs:xe]
+    return c
+
+def save(n, t):
+    cv2.imwrite(os.path.join(OUT, n), (np.clip(t, 0, 1) * 255).round().astype(np.uint8))
+
+# small (545x303): upscaled, softened a little first so the dither doesn't pick up its blocks; the whiteboard
+# lifted to paper, the wall a light grey; the sides (the men cut by the frame) faded out
+g = cv2.GaussianBlur(cv2.imread(os.path.join(SRC, 'meeting.png'), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255, (0, 0), 0.6)
+g = np.clip((g - 0.04) / (0.8 - 0.04), 0, 1)
+# whole, in the middle, all five men kept (only a narrow fade at the sides); and larger, as large as it goes
+# with the standing man's head (~13% down the photo) still inside the wide cover's band (its middle ~66%)
+save('meeting.png', place(feather(g, 0.05, 0.04, 0.12), H * 0.62))
+save('meeting-wide.png', place(feather(g, 0.05, 0.03, 0.1), H * 0.84))
+# rail to rail: the photo at the cover's full width, centred on the five faces (source rows ~40–185 of 303:
+# the standing man’s hair to the seated men’s chins; a desktop cover shows ~120 of them, so his hair is trimmed)
+s_ = W / g.shape[1]; full = cv2.resize(g, (W, round(g.shape[0] * s_)), interpolation=cv2.INTER_CUBIC)
+cy = round(113 * s_); band = full[cy - H // 2:cy + H // 2]
+save('meeting-full.png', feather(band, 0.03, 0.06))
+# as wide as it goes and still makes sense: the cover shows ~370 of the canvas's 600 rows (a desktop cover ~4.5:1,
+# its breathing zoom 1.06), and the picture needs source rows ~30–195 (the standing man's head to the seated
+# men's shoulders) inside them: 2.3x, ~70% of the width, centred on row 112, the sides faded narrowly
+s_ = 2.3; big = cv2.resize(feather(g, 0.04, 0.02, 0.02), (round(g.shape[1] * s_), round(g.shape[0] * s_)), interpolation=cv2.INTER_CUBIC)
+c = np.ones((H, W), np.float32); x0 = (W - big.shape[1]) // 2; y0 = round(H / 2 - 112 * s_)
+ys = max(0, -y0); ye = min(big.shape[0], H - y0)
+c[y0 + ys:y0 + ye, x0:x0 + big.shape[1]] = big[ys:ye]
+save('meeting-max.png', c)
+
+# the engraving (1500x500, already 3:1): the colour dropped to grey and its hatching (a line every ~4px) smoothed
+# away first, since the dither beats against it and turns it to noise; set so the heads (8–30% down) sit inside
+# the wide cover's band, the sides faded. The second also flattens the wall: each pixel against a wide blur of its
+# surround, so the dark wall goes to paper and what's drawn on it (the men, the jugs) stays
+g0 = cv2.imread(os.path.join(SRC, 'table.png'), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+g = cv2.bilateralFilter(cv2.GaussianBlur(g0, (0, 0), 2.2), 9, 0.08, 6)
+# the soft grey, darker in the mids (the look the user preferred), but each of the six faces kept sharp and set
+# apart (the user: everyone recognisable): within a soft oval on each face (its centre and size in the 1500x500
+# source) the photo less smoothed, stretched to its own range so eyes, noses and mouths go dark, and
+# lifted a little so the face reads as light against the grey wall and coats
+FACES = [(222, 125, 46, 62), (380, 165, 44, 60), (530, 118, 48, 62), (738, 92, 52, 62), (1160, 138, 46, 62), (1368, 210, 42, 56)]
+fine = cv2.GaussianBlur(g0, (0, 0), 1.2)
+yy, xx = np.mgrid[0:g0.shape[0], 0:g0.shape[1]].astype(np.float32)
+t = g.copy()
+for cx, cy, rx, ry in FACES:
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+    m = np.clip((1.3 - d) / 0.65, 0, 1); m = m * m * (3 - 2 * m)
+    lo, hi = np.percentile(fine[d < 1], (2, 98))
+    face = 0.7 * np.power(np.clip((fine - lo) / (hi - lo), 0, 1), 0.8) + 0.3 * g  # a little of the soft grey kept, so the faces sit in the picture
+    t = face * m + t * (1 - m)
+save('table.png', place(feather(np.power(np.clip((t - 0.1) / 0.85, 0, 1), 1.35), 0.06, 0.04, 0.1), H * 0.74))
+f = np.clip(g / np.maximum(cv2.GaussianBlur(g, (0, 0), 40), 1e-3), 0, 2)
+save('table-light.png', place(feather(np.clip((f - 0.45) / 0.65, 0, 1), 0.06, 0.04, 0.1), H * 0.74))
+print('ok')
