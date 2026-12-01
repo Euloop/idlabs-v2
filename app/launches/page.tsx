@@ -32,6 +32,8 @@ export default function LaunchesPage() {
         <div className="backdrop-light" />
       </div>
       <div className="frame rails" aria-hidden="true"><span className="rails-light" /></div>
+      {/* white behind the fixed header, so the cards' captions don't run under the wordmark */}
+      <div className="frame lc-veil" aria-hidden="true" />
       <main>
         <section className="lc" data-variant="all" data-foot="/Launches" aria-labelledby="lc-title"><LaunchesAll /></section>
       </main>

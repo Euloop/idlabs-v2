@@ -468,8 +468,8 @@ export default function LaunchesFloat({ alt = false, card = false, track = false
             return tile.l ? (
               <a key={tile.key} ref={ref} className="lcf-card" href={tile.l.x} target="_blank" rel="noopener noreferrer"
                 tabIndex={tile.dup ? -1 : undefined} aria-hidden={tile.dup || undefined}
-                data-cap={`${tile.l.client}${tile.l.what ? ` · ${tile.l.what}` : ''}`} data-sub={tile.l.reach ? `${tile.l.reach} views on X` : 'On X'}
-                aria-label={`${tile.l.client}${tile.l.what ? ` — ${tile.l.what}` : ''}${tile.l.reach ? `, ${tile.l.reach} views on X` : ''} (opens in a new tab)`}>
+                data-cap={`${tile.l.client}${tile.l.what ? ` · ${tile.l.what}` : ''}`} data-sub={tile.l.reach ? `${tile.l.reach} views` : 'On X'}
+                aria-label={`${tile.l.client}${tile.l.what ? ` — ${tile.l.what}` : ''}${tile.l.reach ? `, ${tile.l.reach} views` : ''} (opens in a new tab)`}>
                 {img}
               </a>
             ) : (

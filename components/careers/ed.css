@@ -321,7 +321,7 @@ html.ed-lb-open { overflow: hidden; }
 .ed-plain .ed-body { padding-top: 0; }
 .ed-plain .ed-part { padding-bottom: 56px; }
 .ed-plain .ed-part:last-of-type { padding-bottom: 64px; }
-.ed-plain .ed-part-h { margin-bottom: 0; padding-top: 16px; }
+.ed-plain .ed-part-h { margin-bottom: 0; padding-top: 16px; font-size: 26px; } /* the parts' heads on every role page: 26px, on phones too (feedback 2026-12-01: 20px, then a little larger, twice; 32px before) */
 .ed-plain .ed-ch { gap: 12px; padding-top: 16px; }
 .ed-plain .ed-part-h + p + .ed-ch { padding-top: 16px; }
 .ed-plain .ed-ch-h { font-weight: 500; color: #111; }

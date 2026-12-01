@@ -27,10 +27,15 @@ export type Cover = { full?: boolean; /* the image meets the cover's top and bot
 const INK: [number, number, number] = [0.36, 0.36, 0.36]; // a soft grey: the covers stay light
 
 // the way to apply: a cold email, at the top and the foot (the role's form taken off, 2026-11-29); to the
-// addresses the posting names (the other roles, 2026-11-30), or the site's careers address
+// addresses the posting names (the other roles, 2026-11-30), a button each with whom it writes to, or the
+// site's careers address
 const Ctas = ({ title, email }: { title: string; email: string[] }) => (
   <div className="ed-ctas">
-    <a className="ed-btn" href={`mailto:${email.join(',')}?subject=${encodeURIComponent(title)}`}>Cold email <span aria-hidden="true">↗</span></a>
+    {email.map((to) => (
+      <a key={to} className="ed-btn" href={`mailto:${to}?subject=${encodeURIComponent(title)}`}>
+        {to === CAREERS_EMAIL ? 'Cold email' : `Cold email ${to.split('@')[0]}`} <span aria-hidden="true">↗</span>
+      </a>
+    ))}
   </div>
 );
 

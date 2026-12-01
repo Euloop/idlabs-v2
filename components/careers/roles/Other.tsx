@@ -5,15 +5,9 @@ import { OTHER_ROLES, type OtherRole } from '../content';
 /* The other roles' pages (/careers/<slug>, 2026-11-30): no cover. The text word for word from the founders'
    Notion page "Other roles - career page" (the two Storyteller-Videographer postings are its subpages), its bold
    set as the highlights; the short postings as plain paragraphs (EdText), the two long ones with their own heads
-   as parts. The title and cold email again at the foot only on those two. The line on whom to write to stays at the end, as in the posting, its addresses as links. */
+   as parts. The title and cold email again at the foot only on those two. The posting's closing line on whom to write to is off (2026-12-01): the buttons at the top name them. */
 
-const Mail = ({ to }: { to: string }) => <a href={`mailto:${to}`}>{to}</a>;
-
-const WriteToFounders = () => (
-  <p>If this is of interest to you, send an email to <Mail to="vedika@identitylabs.com" /> or <Mail to="ruchir@identitylabs.com" /></p>
-);
-
-// the films both Storyteller-Videographer postings love, and whom to write to
+// the films both Storyteller-Videographer postings love
 const Films = () => (
   <>
     <EdPart n={2} id="films-we-love" title="Films we love">
@@ -42,10 +36,6 @@ const Films = () => (
         <li><span className="ed-lead">sunbeam:</span> <Ref href="https://www.youtube.com/watch?v=PJ05peAnXxM">24h Inside a Silicon Valley Startup Launching an Autonomous SEO Agent</Ref> 11:07</li>
       </ul>
     </EdPart>
-    <EdText>
-      <p>If this sounds like you, write to</p>
-      <p><span className="ed-lead">Punit Palial</span><br />Head of Growth<br /><Mail to="punit@identitylabs.com" /></p>
-    </EdText>
   </>
 );
 
@@ -89,23 +79,20 @@ const TEXT: Record<string, ReactNode> = {
 
   'show-producer': (
     <EdText>
-      <p>The First Principles Show brings founders on to talk through the 10 to 12 borrowed ideas that have shaped them. The founder is the star, and the show plays more like a monologue with great edits (<Ref href="https://x.com/mehul/status/2089784603737575470">example</Ref>, <Ref href="https://x.com/figma/status/2097077105754288188">example</Ref>) than two people talking. It goes out on the Identity Labs YouTube channel.</p>
+      <p>The First Principles Show brings founders on to talk through the 10 to 12 borrowed ideas that have shaped them. The founder is the star, and the show plays more like a monologue with great edits (<Ref href="https://x.com/mehul/status/2089784603737575470">Matic Video Design Documentary</Ref>, <Ref href="https://x.com/figma/status/2097077105754288188">Figma Source Material Episode 2</Ref>) than two people talking. It goes out on the Identity Labs YouTube channel.</p>
       <p>As Show Lead, you’ll run the show behind the scenes. You’ll ask the founder the questions, design the set, coordinate with the founder and their team, and take each episode through the shoot and the edit. The most important part of the job is business storytelling: asking the right questions and drawing the insight out of the founder. A purely creative person can’t run this show. Think Dwarkesh Patel, Lenny Rachitsky or Nathan Fielder, but for tech and startups. You should have written, produced and run a show before.</p>
-      <p>If this is of interest to you, send an email to <Mail to="vijay@identitylabs.com" /></p>
     </EdText>
   ),
 
   'head-of-sales': (
     <EdText>
       <p>As Head of Sales, you’ll be in charge of business development and expanding the business by bringing in new clients. You’ll write proposals, scope deals and close them. Once a client signs, you’ll own the relationship and expand the contract into more launches and longer engagements.</p>
-      <WriteToFounders />
     </EdText>
   ),
 
   consultant: (
     <EdText>
       <p>As a Consultant, you’ll manage client projects end to end. You’ll be the client’s main point of contact, working directly with them and our team to make sure every deliverable ships on time, within budget and in scope. You’ll set and manage client expectations, own the overall client experience, and find opportunities to expand the contract.</p>
-      <WriteToFounders />
     </EdText>
   ),
 
@@ -113,14 +100,12 @@ const TEXT: Record<string, ReactNode> = {
     <EdText>
       <p>As head of design, you’ll build a brand and website that match the scale of what we do, and design everything that goes out with our name on it: design collaterals, proposals, invoices, the website and our socials.</p>
       <p>The brand needs to communicate two things. The first is scientific precision: we go viral 1 in 4 times (1M+ views) because we understand the <Ref href="https://assets.ctfassets.net/xsgwjwcuxltx/2D7hwss9WnXBNLD3T8e7mK/8a276a95b9f7b0f2f1c0d1d6b14b450e/How_the_X_Algorithm_Works_2026.pdf">X</Ref> and <Ref href="https://assets.ctfassets.net/xsgwjwcuxltx/7ydGxl5W28i2QZued6Z4N7/3ef2f08644ca45b23820e3b6aa6bc9ca/How_the_LinkedIn_Algorithm_Works_2026.pdf">LinkedIn</Ref> algorithms. The second is craft: our team of thinker-writers is followed by Jeff Bezos, Elon Musk, Paul Graham and Marc Andreessen. Think <Ref href="https://pin.it/6QW39EwJr">research lab x writing/film company</Ref>.</p>
-      <WriteToFounders />
     </EdText>
   ),
 
   'video-editor': (
     <EdText>
       <p>As a Video Editor, you’ll edit the main launch films for clients like Sequoia, Kleiner Perkins, Gamma, Wispr Flow, Lovable, Airwallex, Deel and Matic. You’ll also edit the video assets that go out alongside each launch: the GIFs, short clips and cutdowns that creators post on launch day. Think <Ref href="https://inspiration-assets.pages.dev/#dyson">Dyson</Ref> and <Ref href="https://inspiration-assets.pages.dev/#remarkable">Remarkable Paper</Ref>.</p>
-      <WriteToFounders />
     </EdText>
   ),
 };
