@@ -4,11 +4,11 @@ import EdRole, { EdChecklist, EdFig, EdPart, EdStep, Ref, type EdType } from '..
    /careers/creative-director word for word; a few of its own lines set large as beats, the attention
    paragraph set apart between rules, the questions, the storyboard's steps and the shot details as
    lists (their sentences unchanged), "the type of person" as a checklist. The posting's images where it
-   places them (EdFig); the two asset examples link to the Inspiration Bank the posting embeds. The cover: an orchid sprig blooming (Pexels 29999015, baked by scripts/bake-careers-branch.py). */
+   places them (EdFig); the two asset examples link to the Inspiration Bank the posting embeds. The cover: a small team round a table, one standing at the whiteboard (baked by scripts/bake-careers-cd-cover.py). */
 
 export default function CreativeDirectorRole({ type }: { type?: EdType }) {
   return (
-    <EdRole title="Creative Director" type={type} cover={{ src: '/assets/careers/covers/cd-reader.png?v=1', tone: [0, 0.55] }}>
+    <EdRole title="Creative Director" type={type} cover={{ src: '/assets/careers/covers/cd-meeting.png?v=1', full: true, tone: [0, 0.55] }}>
           {/* ── 01 */}
           <EdPart n={1} id="the-role" title="The role">
 
