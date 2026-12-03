@@ -1,0 +1,15 @@
+Sounds for /exp/cd-5 and /exp/cd-7 (Cd5Sound). All CC0 1.0 (public domain), from Freesound,
+licences checked on each page 2026-12-03. Trimmed, mixed to mono and loudness-normalised (ffmpeg).
+
+tv-on.mp3      "TV, CRT, turning on off, static, click (2012).wav" by TRP, the first 0.7s (the power
+               click and the first burst; later the set picks up a broadcast's voices), crossfaded
+               into Jace's static (below), fading out over 1.8s
+               https://freesound.org/people/TRP/sounds/616850/
+tv-blips.wav   "tv channel change static blips" by kyles, its eight blips, each in a 0.4s slot
+               (3.2s, 32kHz mono)
+               https://freesound.org/people/kyles/sounds/454259/
+tv-bed.wav     "CRT TV Whine" by Fission9, 2–9s, 21dB down, under "continuous static.wav" by Jace,
+               looped and softened (150Hz–3.5kHz); the last second crossfaded onto the first so it
+               loops (6s, 44.1kHz mono: the whine is near 15.7kHz)
+               https://freesound.org/people/Fission9/sounds/693863/
+               https://freesound.org/people/Jace/sounds/35291/

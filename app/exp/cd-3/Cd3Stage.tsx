@@ -89,11 +89,16 @@ export default function Cd3Stage() {
 
     const solo = () => !!work.querySelector('.cd3-solo[data-on]:not([data-off])');
 
+    /* 'cd3-move' on window as the page sets off from a block's stop, either way: the moment a block
+       starts going and the next coming (for /exp/cd-5's sound, Cd5Sound, 2026-12-03) */
+    let restAt: number | null = null;
     const draw = () => {
       if (!staged()) return;
       const H = window.innerHeight;
       const r = root.getBoundingClientRect(), run = r.height - H;
       const p = run > 0 ? clamp(-r.top / run) * RUN : 0; // in screens
+      if (Math.abs(p - Math.round(p)) < 0.004) restAt = Math.round(p);
+      else if (restAt !== null) { restAt = null; window.dispatchEvent(new Event('cd3-move')); }
       scenes.forEach(({ el, parts, things }, k) => {
         const t = p - k; // 0 at the block's own stop
         const e = k === 0 ? 1 : clamp((t + 1 - IN0) / (IN1 - IN0)), x = clamp(t / OUT);

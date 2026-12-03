@@ -407,3 +407,32 @@ html:not([data-theme]) :is(.opt-tabs[aria-label='Headline options'], .opt-tabs-o
    lines at any width */
 html[data-cd3-names='left'] .cd.cd3.cd3-c5 .cd-names.cd3-names { max-width: 19em; }
 @media (max-width: 760px) { html[data-cd3-names='left'] .cd.cd3.cd3-c5 .cd-names.cd3-names { max-width: none; } }
+
+/* the little pictures in the text (Cd3Icons, /exp/cd-5): as /exp/cd-2's building, solid ink, boiling,
+   just under the type's x-height above it; in the word's box, before the word */
+.cd3-pic {
+  display: block; width: 0.8em; height: 0.8em; color: #1a1a1a; overflow: visible;
+  animation: cd-boil 480ms steps(1, end) infinite;
+}
+/* the gap each sits in: shut while the text comes in, then opening (the words either side parting) and
+   the picture popping up in it, one after another (--pi), as /exp/cd-2's building does. Open once the
+   block is in: the note when it has arrived on the stage (Cd3Stage data-on), the claim when its screen
+   has (data-here); unstaged (phones, short windows), as the block plays in (CdReveal data-in); at once
+   without the scripts' motion. Shut again as the block goes. */
+.cd3-pw { display: inline-block; vertical-align: -0.07em; width: 1.02em; }
+.cd3-pw .cd3-pic { transform: none; transform-origin: 50% 90%; }
+.cd-js .cd3-pw { width: 0; transition: width 420ms cubic-bezier(0.65, 0, 0.35, 1); }
+.cd-js .cd3-pw .cd3-pic { transform: scale(0) rotate(-14deg); transition: transform 200ms ease-in; }
+.cd-js.cd3-staged .cd3-say[data-on] .cd3-pw,
+.cd-js.cd3-staged .cd3-work[data-here] .cd3-pw,
+.cd-js:not(.cd3-staged) [data-in] .cd3-pw {
+  width: 1.02em;
+  transition: width 560ms cubic-bezier(0.65, 0, 0.35, 1) calc(350ms + var(--pi, 0) * 260ms);
+}
+.cd-js.cd3-staged .cd3-say[data-on] .cd3-pic,
+.cd-js.cd3-staged .cd3-work[data-here] .cd3-pic,
+.cd-js:not(.cd3-staged) [data-in] .cd3-pic {
+  transform: none;
+  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(650ms + var(--pi, 0) * 260ms);
+}
+@media (prefers-reduced-motion: reduce) { .cd3-pic { animation: none; } }

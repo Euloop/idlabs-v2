@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Cd3Page, { BEFORE_PAINT } from '../cd-3/Cd3Page';
 import Cd5Tv from './Cd5Tv';
 import Cd6Film from '../cd-6/Cd6Film';
+import Cd5Sound from './Cd5Sound';
 
 /* /exp/cd-5's page: the set (Cd5Tv) at once; cd-3 as its picture, coming up as an old tube's does
    (cd5.css, "Switching on"): in the dark the point of light and the streak (Cd5Tv), then the picture,
@@ -71,11 +72,13 @@ export default function Cd5Page({ film = false }: { film?: boolean }) {
       <div className="tv-dark" aria-hidden="true" />
       <div className="tv-pic">
         <div ref={pic} className="tv-pic-in">
-          {on && <Cd3Page script={false} noteApart />}
+          {on && <Cd3Page script={false} noteApart pics />}
         </div>
       </div>
       <Cd5Tv tube={!film} roll={!film} glitch={film} />
       {film && <Cd6Film />}
+      {/* the set's sound: switching on, then a projector running (Cd5Sound) */}
+      <Cd5Sound />
     </>
   );
 }

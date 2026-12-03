@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { CLIENTS, CLIPS, d0 } from '../cd/CdPage';
 import CdClients from '../cd/CdClients';
 import CdReveal from '../cd/CdReveal';
@@ -14,6 +14,7 @@ import { INTROS } from './intro';
 import Cd3Names from './Cd3Names';
 import Cd3Gallery from './Cd3Gallery';
 import Cd3Beats from './Cd3Beats';
+import { NOTE_PICS, CLAIM_PICS } from './Cd3Icons';
 import '../cd/cd.css';
 import './cd3.css';
 
@@ -36,14 +37,15 @@ const SHOWN_LEFT = ['Andreessen Horowitz', 'SpaceX', 'OpenAI', 'Kleiner Perkins'
 /* Words for the text animations (cd.css [data-reveal]: each word in a clip box, the inside rising),
    numbered on from `from` so a block's words follow one another. tone="ink" words fill from grey to ink
    with the block's scroll progress (--p, Cd3Scroll), word k of n at its turn (cd3.css .cd3-ink). */
-// breakAt: a line break (.cd3-br) before that word
-function T({ text, from = 0, tone, breakAt }: { text: string; from?: number; tone?: 'ink'; breakAt?: number }) {
+// breakAt: a line break (.cd3-br) before that word; pics: a little picture before a word, by the word
+// as written (Cd3Icons), in its box so it rises in with it
+function T({ text, from = 0, tone, breakAt, pics }: { text: string; from?: number; tone?: 'ink'; breakAt?: number; pics?: Record<string, ReactNode> }) {
   const words = text.split(' ');
   const body = words.map((w, k) => (
     <Fragment key={k}>
       {k === breakAt && <br className="cd3-br" />}
       <span className="cd-w">
-        <span className="cd-wi" style={{ '--i': from + k, '--k': k } as CSSProperties}>{w}</span>
+        <span className="cd-wi" style={{ '--i': from + k, '--k': k } as CSSProperties}>{pics?.[w]}{w}</span>
       </span>
       {k < words.length - 1 ? ' ' : null}
     </Fragment>
@@ -99,7 +101,9 @@ const NOTE_INK = 'to forge the story of a product they’ve bet the entire compa
 // cd-5's picks, no tabs: the clients centred, the plain gallery with the claim mid-screen; the
 // process's lines centred, each on a screen of its own (cd3.css .cd3-c5)
 // names: the clients' setting with noteApart (centred on /exp/cd-5; left on /exp/cd-6, which has cd-5's layout)
-export default function Cd3Page({ script = true, noteApart = false, names = 'center' }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center' }) {
+// pics: little pictures in the note and the claim (Cd3Icons; /exp/cd-5)
+export default function Cd3Page({ script = true, noteApart = false, names = 'center', pics = false }: { script?: boolean; noteApart?: boolean; names?: 'left' | 'center'; pics?: boolean }) {
+  const np = pics ? NOTE_PICS : undefined, cp = pics ? CLAIM_PICS : undefined;
   return (
     <main className={`cd cd3${noteApart ? ' cd3-c5' : ''}`}>
       {script && <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />}
@@ -148,8 +152,8 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
       {noteApart && (
         <section className="cd3-grid cd3-say" aria-label="Forward-deployed" data-step="">
           <p className="cd3-lead cd3-span" data-reveal="" style={d0(0, 22)}>
-            <T text={NOTE} />{' '}
-            <T text={NOTE_INK} from={NOTE.split(' ').length} tone="ink" />
+            <T text={NOTE} pics={np} />{' '}
+            <T text={NOTE_INK} from={NOTE.split(' ').length} tone="ink" pics={np} />
           </p>
         </section>
       )}
@@ -169,10 +173,10 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
             head={
               <p className="cd3-lead" data-reveal="" style={d0(0, 22)} data-p="0.8 0.3">
                 {/* the breaks (.cd3-br) are for the centred settings: the lines as /exp/cd-2's */}
-                <T text="We’re the only company in the world" /><br className="cd3-br" />{' '}
+                <T text="We’re the only company in the world" pics={cp} /><br className="cd3-br" />{' '}
                 <T text="with the ability and track record to" from={7} /><br className="cd3-br" />{' '}
                 <T text="guarantee" from={14} />{' '}
-                <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" breakAt={5} /></a>
+                <a href="/launches"><T text="10M views on any launch we do" from={15} tone="ink" breakAt={5} pics={cp} /></a>
                 <T text=". Our creative process is" from={22} /><br className="cd3-br" />{' '}
                 <T text="downstream of this." from={27} />
               </p>

@@ -174,3 +174,12 @@ html[data-tv] .cd.cd3 {
   .tv-screen { opacity: 1; }
   .tv-pic, html[data-tv-up] .tv-pic { clip-path: none; animation: none; }
 }
+
+/* the sound's switch (Cd5Sound): small, at the top right, over the set and its rim, in the wordmark's
+   grey drawn in difference, so it reads on the white and over the clips */
+.tv-sound {
+  position: fixed; top: 22px; right: 28px; z-index: 63;
+  padding: 6px 0; border: 0; background: none; cursor: pointer;
+  font: 400 12px/1 var(--mono); letter-spacing: 0.02em; color: #b5b5b5; mix-blend-mode: difference;
+}
+.tv-sound:hover, .tv-sound:focus-visible { color: #8a8a8a; }
