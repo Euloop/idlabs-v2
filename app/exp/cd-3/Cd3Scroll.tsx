@@ -13,6 +13,8 @@ export default function Cd3Scroll() {
     const parse = (v?: string) => (v ? v.split(' ').map(Number) as [number, number] : null);
     const items = [...document.querySelectorAll<HTMLElement>('.cd3 [data-p], .cd3 [data-r]')].map((el) => ({
       el, p: parse(el.dataset.p), r: parse(el.dataset.r),
+      // a line set on a screen of its own (/exp/cd-5, .cd3-c5): measured by its words, not its screen
+      box: (el.matches('.cd3-c5 :is(.cd3-step, .cd3-beat)') && el.firstElementChild as HTMLElement) || el,
     }));
     let raf = 0;
     const prog = (top: number, h: number, [a, b]: [number, number]) =>
@@ -21,9 +23,9 @@ export default function Cd3Scroll() {
       raf = 0;
       const h = window.innerHeight;
       const staged = document.documentElement.classList.contains('cd3-staged');
-      for (const { el, p, r } of items) {
+      for (const { el, p, r, box } of items) {
         if (staged && el.closest('.cd3-reel-head')) continue; // the claim's ink is the stage's (Cd3Stage)
-        const top = el.getBoundingClientRect().top;
+        const top = box.getBoundingClientRect().top;
         if (p) el.style.setProperty('--p', prog(top, h, p).toFixed(4));
         if (r) el.style.setProperty('--r', prog(top, h, r).toFixed(4));
       }

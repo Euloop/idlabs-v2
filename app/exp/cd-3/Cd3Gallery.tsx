@@ -14,8 +14,10 @@ import Cd3Flat from './Cd3Flat';
 type G = 'reel' | 'strip' | 'tall' | 'collage' | 'grid';
 const OPTS: [G, string][] = [['reel', 'Reel'], ['strip', 'Joined'], ['tall', 'Joined, tall'], ['collage', 'Collage'], ['grid', 'Gallery']];
 
-export default function Cd3Gallery({ clips, head }: { clips: Clip[]; head: ReactNode }) {
-  const [g, pick] = useOption<G>('gallery', OPTS, 'reel');
+// fixed: always this version, no tabs (/exp/cd-5, 2026-12-03: the plain gallery, its claim centred mid-screen as the joined reel's)
+export default function Cd3Gallery({ clips, head, fixed }: { clips: Clip[]; head: ReactNode; fixed?: G }) {
+  const [picked, pick] = useOption<G>('gallery', OPTS, 'reel');
+  const g = fixed ?? picked;
   // the lead is mounted anew with each version, after CdReveal's one look at the page: play it in here
   useEffect(() => {
     if (!document.documentElement.classList.contains('cd-js')) return;
@@ -31,10 +33,10 @@ export default function Cd3Gallery({ clips, head }: { clips: Clip[]; head: React
       {g === 'strip' && <Cd3Reel key="strip" clips={clips} head={head} joined="solo" />}
       {g === 'tall' && <Cd3Reel key="tall" clips={clips} head={head} joined="tall" />}
       {g === 'collage' && <Cd3Burst key="collage" clips={clips} head={head} />}
-      {g === 'grid' && <Cd3Flat key="grid" clips={clips} head={head} />}
-      <OptionTabs
+      {g === 'grid' && <Cd3Flat key="grid" clips={clips} head={head} mid={!!fixed} />}
+      {!fixed && <OptionTabs
         groups={[{ label: 'Gallery', options: OPTS, value: g, onChange: (v) => pick(v as G) }]}
-        selector=".cd3-gallery .cd3-reel" label="Gallery options" />
+        selector=".cd3-gallery .cd3-reel" label="Gallery options" />}
     </>
   );
 }

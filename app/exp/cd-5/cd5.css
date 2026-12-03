@@ -1,0 +1,176 @@
+/* /exp/cd-5: the old TV over /exp/cd-3 (Cd5Tv), white theme. The reference (a VHS playback overlay) is
+   a dark tube in a black set; here the tube is the white page, full screen, the texture in the page's
+   ink. No OSD (the user took it off, 2026-12-03). All of it fixed over the page, above cd-3's own layers (its grid overlay is
+   z 40), never taking the pointer. */
+
+.tv {
+  --u: calc(100vw / 1280);
+  --bezel: #e4e4e2;
+  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+}
+.tv-screen { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+/* the tube's texture (grain, scanlines, roll, the tracking band) only once the picture is up, coming in
+   as it settles: none of it over the dark of the switching on (the user, 2026-12-03) */
+html[data-tv-up] .tv-screen { opacity: 1; transition: opacity 0.6s ease-out 0.6s; }
+.tv-screen > * { position: absolute; inset: 0; }
+
+/* the bulge (Cd5Tv barrel()): the window seen through a barrel map, a real bend, no shading. The
+   filter's region in window px (userSpaceOnUse), the layer being the window. */
+.tv-bulge { position: fixed; inset: 0; z-index: 61; pointer-events: none; -webkit-backdrop-filter: url(#tv-barrel); backdrop-filter: url(#tv-barrel); }
+.tv-bulge-defs { position: absolute; width: 0; height: 0; }
+
+/* the tube: grain multiplied in (white specks vanish, grey ones show), then the scanlines */
+.tv-grain {
+  width: 100%; height: 100%; mix-blend-mode: multiply; opacity: 0.1; image-rendering: pixelated;
+}
+.tv-lines {
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.02) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+/* a darker band rolling slowly down the tube, as a set slightly off its hold */
+.tv-roll {
+  inset: auto 0 auto 0; top: 0; height: 22vh;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.025) 45%, rgba(0, 0, 0, 0.035) 55%, transparent);
+  mix-blend-mode: multiply;
+  transform: translateY(-22vh); /* moved by Cd5Tv, with the tear it makes in the picture */
+}
+/* the tube's rim (2026-12-03, the user: thin, slight, black at the sides and the corners): the picture's
+   corners rounded off into black, a hair of black along the sides, a soft shade inside them */
+.tv-edge {
+  position: fixed; inset: 2px; z-index: 62; pointer-events: none; overflow: hidden;
+  opacity: 0; border-radius: 6vmin / 7.5vmin; /* the tube's pillow corners */
+  box-shadow:
+    0 0 0 60px #0b0b0c,
+    inset 0 0 2px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 14px 3px rgba(0, 0, 0, 0.12),
+    inset 0 0 44px 8px rgba(0, 0, 0, 0.08),
+    inset 0 0 120px 24px rgba(0, 0, 0, 0.07); /* the screen fading darker into the rim, as the user's reference (2026-12-03) */
+}
+/* the sides shading into the rim, as an old tube's (the user's references, 2026-12-03), following the
+   tube's pillow shape round the corners (a rounded box's inner shadow, so the shade curves with it):
+   deepest at the sides, less at the top and the foot, the middle untouched */
+.tv-edge::before {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: multiply;
+  border-radius: inherit;
+  box-shadow:
+    inset 34px 0 70px -14px rgba(0, 0, 0, 0.2),
+    inset -34px 0 70px -14px rgba(0, 0, 0, 0.2),
+    inset 0 0 90px 10px rgba(0, 0, 0, 0.09),
+    inset 0 0 22px 2px rgba(0, 0, 0, 0.1);
+}
+html[data-tv-up] .tv-edge { opacity: 1; transition: opacity 0.6s ease-out 0.6s; }
+@media (prefers-reduced-motion: reduce) { .tv-edge { opacity: 1; } }
+/* the corners a shade darker, very slightly, as a tube's are */
+.tv-vignette {
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.05) 80%, rgba(0, 0, 0, 0.13) 100%);
+  mix-blend-mode: multiply;
+}
+/* the tracking band along the foot */
+.tv-band {
+  inset: auto 0 0 0; width: 100%; height: 40px; mix-blend-mode: multiply; opacity: 0.6;
+  image-rendering: pixelated; filter: blur(0.4px);
+}
+
+/* Switching on, as an old set's tube (2026-12-03; the user's reference: a white point with a long
+   horizontal flare on black). Two parts:
+   From load, on the clock (Cd5Tv .tv-on):
+     0.10–0.45s  the point of light flares up at the centre
+     0.30–0.85s  it draws out into a soft streak across the screen, a wide glow round it; then holds
+   Then, once cd-3 is mounted and has measured its layout, and not before 0.85s (Cd5Page sets
+   html[data-tv-up]):
+     +0–0.95s    the picture comes up out of the streak: cd-3 itself squashed to a bright line, held a
+                 moment, stretched to the full height by +0.6s, overshooting a little and settling, as
+                 a tube's raster does; its edges feathered as they go (--f), washed out white
+                 at first, the white burning off to +1.25s
+     +0–0.4s     the point and the streak swell softly and fade into it
+   Soft throughout (the user found a crisp line too sharp). The picture waits on cd-3 because cd-3
+   measures its layout (getBoundingClientRect) as it starts, and a transform then throws it off (the
+   props fell beside the headline). */
+.tv-on { position: absolute; inset: 0; overflow: hidden; }
+html[data-tv-up] .tv-on { animation: tv-off 0s linear 0.45s both; }
+@keyframes tv-off { to { visibility: hidden; } }
+
+/* the dark behind the picture until it has come up, under cd-3 */
+.tv-dark { position: fixed; inset: -4px; z-index: 0; background: #020203; }
+/* and the page's own ground dark until the picture has settled, so no sliver of it (a rounding line at
+   the window's foot, at some screen scalings) shows light round the dark */
+html:has(.tv-dark):not([data-tv-done]) { background: #020203; }
+/* after, white: the bend and the tear sample a hair past the window's edges at times, and the site's
+   dark ground showed there as a flicker along the sides */
+html[data-tv-done]:has(.tv-dark) { background: #fff; }
+html[data-tv-up] .tv-dark { animation: tv-off 0s linear 0.95s both; }
+/* the picture: cd-3 in a wrapper, clipped out of sight (not scaled) while it mounts and measures; the
+   transform only while it comes up (backwards fill, none after), so cd-3's fixed parts are the
+   window's again once it has. Its origin, the middle of the window, is set by Cd5Page. */
+.tv-pic { position: relative; z-index: 1; clip-path: inset(50% 0 50% 0); overflow-x: clip; }
+/* overflow-x: the picture is stretched 3% wider than the window as it comes up, and that made the page
+   scroll sideways for a moment: a scrollbar's grey line along the foot of the dark (the user's
+   recording, 2026-12-03). Clipped, not hidden, so nothing inside becomes a scroller (sticky still works). */
+/* the white and the wash on the inner wrapper, squashed with the picture */
+.tv-pic-in { position: relative; background: #fff; min-height: 100vh; }
+/* the stretch (on the inner wrapper; the outer only unclips) */
+html[data-tv-up] .tv-pic { clip-path: none; }
+html[data-tv-up] .tv-pic-in {
+  /* its top and bottom edges feathered while it opens, the feather (--f, in its own coordinates, so
+     squashed with it: a few pixels at the line, widest midway) going to nothing as it settles; no
+     hard edge cutting across the dark */
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--ct), #000 calc(var(--ct) + var(--f)), #000 calc(100% - var(--cb) - var(--f)), transparent calc(100% - var(--cb)));
+  mask-image: linear-gradient(to bottom, transparent var(--ct), #000 calc(var(--ct) + var(--f)), #000 calc(100% - var(--cb) - var(--f)), transparent calc(100% - var(--cb)));
+  animation: tv-pic 0.95s linear backwards, tv-feather 0.95s linear both;
+}
+html[data-tv-done] .tv-pic-in { -webkit-mask-image: none; mask-image: none; }
+@property --f { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes tv-feather {
+  0%, 12.5% { --f: 30vh; }
+  63% { --f: 9vh; animation-timing-function: ease-out; }
+  90% { --f: 0px; }
+  100% { --f: 0px; }
+}
+@keyframes tv-pic {
+  /* clipped to the window's part of the page (--ct, --cb: Cd5Page), in its own coordinates, so what
+     is squashed is one screen and both edges open evenly, not the page's whole height */
+  0% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1.03, 0.004); animation-timing-function: ease-in; }
+  12.5% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1.02, 0.03); animation-timing-function: cubic-bezier(0.4, 0.1, 0.25, 1); }
+  63% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1, 1.03); animation-timing-function: ease-in-out; }
+  80% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1, 0.992); animation-timing-function: ease-out; }
+  99.9% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: none; }
+  100% { clip-path: none; transform: none; }
+}
+/* washed out as it comes up, the white burning off */
+.tv-pic-in::after {
+  content: ''; position: absolute; inset: 0; z-index: 100; background: #fff; pointer-events: none; opacity: 0;
+}
+html[data-tv-up] .tv-pic-in::after { animation: tv-wash 1.25s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+@keyframes tv-wash { from { opacity: 0.92; } to { opacity: 0; } }
+
+/* The light (Cd5Tv flare(): drawn once, as a lens records a point of light), moved here: two
+   window-sized canvases added onto the dark (screen), each scaled about the window's middle. */
+.tv-on canvas { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; pointer-events: none; }
+.tv-on-star { animation: tv-star 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+@keyframes tv-star {
+  0% { transform: scale(0.15); opacity: 0; }
+  45% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.tv-on-streak { animation: tv-streak 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+@keyframes tv-streak {
+  0% { transform: scale(0.03, 0.7); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(1, 1); opacity: 1; }
+}
+/* into the picture: the point and the streak swell softly and go */
+html[data-tv-up] .tv-on-star { animation: tv-star-out 0.35s ease-out both; }
+html[data-tv-up] .tv-on-streak { animation: tv-streak-out 0.4s ease-out both; }
+@keyframes tv-star-out { from { transform: scale(1); opacity: 1; } to { transform: scale(1.8, 0.5); opacity: 0; } }
+@keyframes tv-streak-out { from { transform: scale(1, 1); opacity: 1; } to { transform: scale(1.05, 4); opacity: 0; } }
+
+/* the page's type caught by the tube: a hair of red and blue either side */
+html[data-tv] .cd.cd3 {
+  text-shadow: 0.8px 0 rgba(230, 40, 60, 0.24), -0.8px 0 rgba(40, 90, 230, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-roll, .tv-on, .tv-dark, .tv-pic-in::after { display: none; }
+  .tv-screen { opacity: 1; }
+  .tv-pic, html[data-tv-up] .tv-pic { clip-path: none; animation: none; }
+}
