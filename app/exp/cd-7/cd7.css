@@ -1,0 +1,16 @@
+/* /exp/cd-7: the film (Cd6Film, cd6.css) on cd-5's set (cd5.css). The film sits under the bulge (z 61),
+   so its dust bends with the picture; it comes in with the picture, never over the dark of the
+   switching on. */
+html[data-tv] .film { opacity: 0; }
+html[data-tv-up] .film { opacity: 1; transition: opacity 0.6s ease-out 0.6s; }
+/* film has no tube's colour fringe on the type */
+html[data-tv] .film ~ * .cd.cd3, html[data-tv]:has(.film) .cd.cd3 { text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { html[data-tv] .film { opacity: 1; } }
+
+/* Lighter (2026-12-03, the user: it lagged): only the page goes through the bend. The film, the set's own
+   layers (the tracking band, the shading) and the rim lie over it unbent, so between glitches nothing
+   under the bend changes but the page itself, and it is worked out again only as the page moves,
+   not for every frame of the grain and the dust. */
+html[data-tv] .tv { z-index: 62; }
+html[data-tv] .film { z-index: 62; }
+html[data-tv] .tv-edge { z-index: 63; }
