@@ -40,6 +40,27 @@ export const clipsFrom = (solo = false) => (staged() ? (solo ? LEAD + SOLO * 0.3
 // for Cd3Props, which measures the headline's words: everything at rest, then back as the scroll has it
 export const stage = { rest: () => {}, draw: () => {} };
 
+/* A block's coming and going (e: 0 → 1 in, x: 0 → 1 out): its pieces (words, names) one after another,
+   rising in and lifting out, fading (wave); the block itself blurring, easing its scale and drifting
+   (block). Also for /exp/cd-5's process lines (Cd3Beats). */
+export const clear = (el: HTMLElement) => { for (const k of ['opacity', 'translate', 'transform', 'filter']) el.style.removeProperty(k); };
+export const clearPart = (el: HTMLElement) => { el.style.removeProperty('opacity'); el.style.removeProperty('translate'); };
+export const wave = (list: HTMLElement[], e: number, x: number) => list.forEach((part, i) => {
+  if (e >= 1 && x <= 0) { clearPart(part); return; }
+  const a = easeOut(piece(e, i, list.length)), b = easeIn(piece(x, i, list.length));
+  part.style.opacity = (a * (1 - b)).toFixed(3);
+  part.style.translate = `0 ${(RISE * (1 - a) - LIFT * b).toFixed(1)}px`;
+});
+export const block = (el: HTMLElement, e: number, x: number, drift: number, blur = BLUR) => {
+  el.style.opacity = e > 0 && x < 1 ? '1' : '0';
+  const change = Math.max(1 - easeOut(e), easeIn(x));
+  el.toggleAttribute('data-moving', change > 0.002); // the boil rests meanwhile (cd3.css)
+  el.style.filter = change > 0.002 && blur > 0 ? `blur(${(blur * change).toFixed(2)}px)` : 'none';
+  const scale = 1 + 0.035 * (1 - easeOut(e)) - 0.03 * easeIn(x);
+  el.style.transform = Math.abs(drift) < 0.05 && scale === 1 ? 'none' : `translate3d(0, ${drift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+};
+export { DRIFT, clamp };
+
 export default function Cd3Stage() {
   useEffect(() => {
     const html = document.documentElement;
@@ -49,11 +70,15 @@ export default function Cd3Stage() {
     html.style.setProperty('--cd3-lead', String(LEAD));
 
     const PARTS = '.cd-w, .cd3-names > li';
-    const scenes = [...root.querySelectorAll<HTMLElement>('.cd3-hero, .cd3-clients')].map((el) => ({
+    const scenes = [...root.querySelectorAll<HTMLElement>('.cd3-hero, .cd3-clients, .cd3-say')].map((el) => ({
       el,
       parts: [...el.querySelectorAll<HTMLElement>(PARTS)],
       things: [...el.querySelectorAll<HTMLElement>('.cd3-props img')],
     }));
+    // screens of run: one from each block to the next, then OUT for the last going (cd3.css sizes the
+    // stage to match: 1 + RUN screens)
+    const RUN = scenes.length - 1 + OUT;
+    root.style.setProperty('--cd3-run', String(RUN));
     // the claim is mounted anew with each gallery version
     let claim: HTMLElement | null = null, claimParts: HTMLElement[] = [];
     const findClaim = () => {
@@ -63,28 +88,12 @@ export default function Cd3Stage() {
     };
 
     const solo = () => !!work.querySelector('.cd3-solo[data-on]:not([data-off])');
-    const clear = (el: HTMLElement) => { for (const k of ['opacity', 'translate', 'transform', 'filter']) el.style.removeProperty(k); };
-    const clearPart = (el: HTMLElement) => { el.style.removeProperty('opacity'); el.style.removeProperty('translate'); };
-    const wave = (list: HTMLElement[], e: number, x: number) => list.forEach((part, i) => {
-      if (e >= 1 && x <= 0) { clearPart(part); return; }
-      const a = easeOut(piece(e, i, list.length)), b = easeIn(piece(x, i, list.length));
-      part.style.opacity = (a * (1 - b)).toFixed(3);
-      part.style.translate = `0 ${(RISE * (1 - a) - LIFT * b).toFixed(1)}px`;
-    });
-    const block = (el: HTMLElement, e: number, x: number, drift: number) => {
-      el.style.opacity = e > 0 && x < 1 ? '1' : '0';
-      const change = Math.max(1 - easeOut(e), easeIn(x));
-      el.toggleAttribute('data-moving', change > 0.002); // the boil rests meanwhile (cd3.css)
-      el.style.filter = change > 0.002 ? `blur(${(BLUR * change).toFixed(2)}px)` : 'none';
-      const scale = 1 + 0.035 * (1 - easeOut(e)) - 0.03 * easeIn(x);
-      el.style.transform = Math.abs(drift) < 0.05 && scale === 1 ? 'none' : `translate3d(0, ${drift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-    };
 
     const draw = () => {
       if (!staged()) return;
       const H = window.innerHeight;
       const r = root.getBoundingClientRect(), run = r.height - H;
-      const p = run > 0 ? clamp(-r.top / run) * (1 + OUT) : 0; // in screens
+      const p = run > 0 ? clamp(-r.top / run) * RUN : 0; // in screens
       scenes.forEach(({ el, parts, things }, k) => {
         const t = p - k; // 0 at the block's own stop
         const e = k === 0 ? 1 : clamp((t + 1 - IN0) / (IN1 - IN0)), x = clamp(t / OUT);
@@ -93,6 +102,8 @@ export default function Cd3Stage() {
         if (e <= 0 || x >= 1) return;
         wave(parts, e, x);
         wave(things.filter((im) => im.hasAttribute('data-on')), e, x);
+        // a block with ink in it (the note, apart): filled over the second half of its coming in
+        if (el.classList.contains('cd3-say')) el.style.setProperty('--p', clamp((e - 0.5) / 0.5).toFixed(4));
       });
       // the claim, on the gallery's screen
       findClaim();
@@ -109,7 +120,7 @@ export default function Cd3Stage() {
     };
     const rest = () => {
       findClaim();
-      scenes.forEach(({ el, parts, things }) => { clear(el); parts.forEach(clearPart); things.forEach(clearPart); el.removeAttribute('data-on'); });
+      scenes.forEach(({ el, parts, things }) => { clear(el); el.style.removeProperty('--p'); parts.forEach(clearPart); things.forEach(clearPart); el.removeAttribute('data-on'); });
       if (claim) { clear(claim); claimParts.forEach(clearPart); }
     };
     stage.rest = rest; stage.draw = draw;
@@ -145,7 +156,7 @@ export default function Cd3Stage() {
     const stops = () => {
       const top = root.getBoundingClientRect().top + window.scrollY, run = root.offsetHeight - window.innerHeight;
       const w = work.getBoundingClientRect().top + window.scrollY, H = window.innerHeight;
-      return [top, top + run / (1 + OUT), w + LEAD * H, ...(solo() ? [w + (LEAD + SOLO) * H] : [])].map(Math.round);
+      return [...scenes.map((_, k) => top + (k * run) / RUN), w + LEAD * H, ...(solo() ? [w + (LEAD + SOLO) * H] : [])].map(Math.round);
     };
     const NEAR = 3; // px
     let lastY = window.scrollY, dir = 1, seq = 0, playing = 0, touching = false, idle = 0;

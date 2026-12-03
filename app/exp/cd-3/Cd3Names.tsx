@@ -13,13 +13,16 @@ const here = (r: DOMRect, vh: number) =>
     ? !!document.querySelector('.cd3-clients[data-on]')
     : r.top <= vh * 0.3 && r.bottom >= vh * 0.7;
 
-export default function Cd3Names() {
-  const [n, pick] = useOption<N>('names', OPTS, 'left');
+// fixed: always this setting, no tabs (/exp/cd-5, 2026-12-03: centred)
+export default function Cd3Names({ fixed }: { fixed?: N }) {
+  const [picked, pick] = useOption<N>('names', OPTS, 'left');
+  const n = fixed ?? picked;
   useEffect(() => {
     document.documentElement.dataset.cd3Names = n;
     window.dispatchEvent(new Event('resize')); // does it still fit the screen? (Cd3Stage)
     return () => { delete document.documentElement.dataset.cd3Names; };
   }, [n]);
+  if (fixed) return null;
   return (
     <OptionTabs
       groups={[{ label: 'Clients', options: OPTS, value: n, onChange: (v) => pick(v as N) }]}

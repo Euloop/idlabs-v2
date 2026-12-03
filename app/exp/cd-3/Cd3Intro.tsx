@@ -13,13 +13,15 @@ const here = (r: DOMRect, vh: number) =>
     ? !!document.querySelector('.cd3-hero[data-on]')
     : r.top > -vh * 0.4;
 
-export default function Cd3Intro() {
+// tabs={false}: the default entrance alone, no tabs (/exp/cd-5)
+export default function Cd3Intro({ tabs = true }: { tabs?: boolean }) {
   const [v, pick] = useOption<Intro>('intro', INTROS, 'rise');
   useEffect(() => () => { finish(); delete document.documentElement.dataset.cd3Intro; }, []);
   useEffect(() => {
     // (the page's script runs only on a full load)
     if (new URLSearchParams(location.search).get('intro') === v) document.documentElement.dataset.cd3Intro = v;
   }, [v]);
+  if (!tabs) return null;
   return (
     <OptionTabs
       groups={[{ label: 'Headline', options: INTROS, value: v, onChange: (x) => {
