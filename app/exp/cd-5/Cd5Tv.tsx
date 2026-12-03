@@ -74,10 +74,9 @@ const K0 = 0.11;
 let K = K0;
 /* The map at the window's full size. An 8-bit map steps the shift in jumps of scale / 255 px, about a
    quarter of a pixel at this strength, which the tube's softness (the blur after) hides. */
-let SCALE = 1; // px the map's full range shifts, the bend's and the tear's (rollMap)
 function barrel(W: number, H: number) {
   // the largest shift, either way: u (1 − u²) is largest at u = 1/√3; and room for the tear
-  const scale = 2 * Math.ceil((K * 0.385) * Math.max(W, H) / 2 + ROLL_PX + 4);
+  const scale = 2 * Math.ceil((K * 0.385) * Math.max(W, H) / 2 + 4);
   const c1 = document.createElement('canvas');
   c1.width = W; c1.height = H;
   const x1 = c1.getContext('2d')!;
@@ -108,27 +107,43 @@ const ROLL = 0.22; // the band's height, of the window's (cd5.css .tv-roll)
 const ROLL_PX = 5; // the most it pulls to the right, px
 const ROLL_MS = 9000; // a pass, top to foot
 const ROLL_COLS = 32;
-function rollMap(c: HTMLCanvasElement) {
+/* Glitches (/exp/cd-7, 2026-12-03, the user): now and then, every few seconds, a thin strip of the picture
+   torn hard to the right for a moment, at a random height, jittering while it lasts. */
+const GLITCH_PX = 16; // the most a glitch pulls, px
+const GLITCH_EVERY = 4500; // ms between glitches, on average
+/* The tear's map is three windows tall, neutral (128: no shift) but for the band at its middle, so that
+   wherever the band is put it covers the whole window: no edge of it ever shows (a displacement map's
+   empty parts shift the picture). It is its own pass, after the bend, in its own scale (TEAR_SCALE):
+   cheaper than adding it onto the bend's map, which cost the page most of its frames (2026-12-03). */
+const TALL = 3; // windows
+const TALL_ROWS = 768;
+const TEAR_SCALE = 2 * (GLITCH_PX + 2);
+// amp: px at most; frac: the band's share of the map's height
+function rollMap(c: HTMLCanvasElement, amp: number, frac: number) {
   const x = c.getContext('2d')!, n = c.height, w = c.width, img = x.createImageData(w, n);
+  img.data.fill(128);
+  const rows = Math.max(2, Math.round(frac * n)), r0 = Math.round((n - rows) / 2);
   const ragged = Math.random() * 0.5 + 0.5;
-  for (let y = 0; y < n; y++) {
-    const t = y / (n - 1);
+  for (let k = 0; k < rows; k++) {
+    const t = k / (rows - 1);
     // rising to the band's darkest row (55% down, as its shade) and falling away after
     const env = Math.sin((Math.PI / 2) * (t < 0.55 ? t / 0.55 : (1 - t) / 0.45)) ** 1.5;
-    const dx = env * ROLL_PX * (0.7 + 0.3 * Math.random()) + env * ragged * (Math.random() - 0.5) * 1.6;
+    const dx = env * amp * (0.7 + 0.3 * Math.random()) + env * ragged * (Math.random() - 0.5) * 1.6;
     for (let col = 0; col < w; col++) {
       const ease = Math.min(1, col / 2); // 0 at the left side, whole by the third column
-      const i = (y * w + col) * 4;
-      // 128 none: added onto the bend's map less 128 (the filter's composite), in its scale
-      img.data[i] = Math.round(128 - (255 * dx * ease) / SCALE);
-      img.data[i + 1] = 128; img.data[i + 2] = 128; img.data[i + 3] = 255;
+      const i = ((r0 + k) * w + col) * 4;
+      img.data[i] = Math.round(128 - (255 * dx * ease) / TEAR_SCALE);
     }
   }
+  for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
   x.putImageData(img, 0, 0);
   return c.toDataURL();
 }
 
-export default function Cd5Tv() {
+// tube={false}: without the tube's grain and scanlines (/exp/cd-7, whose picture is old film, Cd6Film,
+// with its own grain); roll={false}: no band rolling down the picture (cd-7); glitch: now and then a
+// strip torn hard aside (GLITCH_PX)
+export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = false }: { tube?: boolean; roll?: boolean; glitch?: boolean }) {
   const grain = useRef<HTMLCanvasElement>(null);
   const band = useRef<HTMLCanvasElement>(null);
 
@@ -161,13 +176,12 @@ export default function Cd5Tv() {
       // the bulge's map, for this window's size
       const W = window.innerWidth, H = window.innerHeight, m = barrel(W, H);
       const fe = mapImg.current!;
-      SCALE = m.scale;
       // the filter's region and the map: the window
       for (const el of [fe, fe.parentElement!]) for (const [k, v] of [['x', '0'], ['y', '0'], ['width', `${W}`], ['height', `${H}`]]) el.setAttribute(k, v);
       fe.setAttribute('href', m.map);
       mapDisp.current!.setAttribute('scale', `${m.scale}`);
       rollImg.current!.setAttribute('width', `${W}`);
-      rollImg.current!.setAttribute('height', `${Math.round(H * ROLL)}`);
+      rollImg.current!.setAttribute('height', `${TALL * H}`);
       gc.width = Math.ceil(window.innerWidth / 2.5);
       gc.height = Math.ceil(window.innerHeight / 2.5);
       gImg = g.createImageData(gc.width, gc.height);
@@ -210,7 +224,7 @@ export default function Cd5Tv() {
     };
 
     if (still) {
-      drawGrain();
+      if (tube) drawGrain();
       drawBand(0);
       return () => {
         window.removeEventListener('resize', size);
@@ -221,22 +235,48 @@ export default function Cd5Tv() {
 
     // the band rolling down, and its tear with it: only once the picture is up
     const rc = document.createElement('canvas');
-    rc.width = ROLL_COLS; rc.height = 96;
+    rc.width = ROLL_COLS; rc.height = TALL_ROWS;
     const rEl = roll.current!, rImg = rollImg.current!;
+    // the band (centre and height, px) where the tear's map puts it; a new map when its height changes
+    let at = NaN, mapH = 0, mapAmp = 0;
+    const put = (centre: number, h: number, amp: number, fresh: boolean) => {
+      const H = window.innerHeight;
+      if (fresh || h !== mapH || amp !== mapAmp) { rImg.setAttribute('href', rollMap(rc, amp, h / (TALL * H))); mapH = h; mapAmp = amp; }
+      if (centre !== at) { rImg.setAttribute('y', (centre - (TALL * H) / 2).toFixed(1)); at = centre; }
+    };
+    // a map from the start, the band above the window: the filter is dropped whole while an image is missing
+    put(-0.4 * window.innerHeight, ROLL * window.innerHeight, ROLL_PX, true);
     let t0 = -1;
+    let burst: { end: number; y: number; h: number; amp: number } | null = null;
+    let last = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       frame++;
       // the grain at film's pace and the band a little faster: each redraw refilters the bend
-      if (frame % 5 === 0) drawGrain();
+      if (tube && frame % 5 === 0) drawGrain();
       if (frame % 4 === 0) drawBand(now);
       const H = window.innerHeight;
-      if (!('tvUp' in root.dataset)) { rImg.setAttribute('y', `${-2 * H}`); return; }
+      const away = -0.4 * H; // the band's centre, above the window
+      if (!('tvUp' in root.dataset)) { put(away, mapH, mapAmp, false); return; }
       if (t0 < 0) t0 = now;
       const y = (-ROLL + ((now - t0) % ROLL_MS) / ROLL_MS * (1 + ROLL)) * H;
-      rEl.style.transform = `translateY(${y.toFixed(1)}px)`;
-      rImg.setAttribute('y', y.toFixed(1));
-      if (frame % 6 === 0) rImg.setAttribute('href', rollMap(rc));
+      if (rolling) rEl.style.transform = `translateY(${y.toFixed(1)}px)`;
+      // a glitch: the tear's map taken over by a thin strip, torn hard, jittering, for a moment
+      const dt = last ? now - last : 0;
+      last = now;
+      if (glitch && !burst && Math.random() < dt / GLITCH_EVERY) {
+        burst = { end: now + 90 + Math.random() * 220, y: H * (0.05 + Math.random() * 0.9), h: Math.round(14 + Math.random() * 70), amp: GLITCH_PX * (0.5 + Math.random() * 0.5) };
+      }
+      if (burst) {
+        if (now > burst.end) burst = null;
+        else {
+          put(burst.y + (Math.random() - 0.5) * 8, burst.h, burst.amp, frame % 2 === 0);
+          return;
+        }
+      }
+      // no band: the map left still, above the window, so nothing under the bend changes for it
+      if (!rolling) { put(away, Math.round(ROLL * H), ROLL_PX, false); return; }
+      put(y + (ROLL * H) / 2, Math.round(ROLL * H), ROLL_PX, frame % 6 === 0);
     };
     raf = requestAnimationFrame(tick);
 
@@ -245,15 +285,15 @@ export default function Cd5Tv() {
       window.removeEventListener('resize', size);
       delete root.dataset.tv;
     };
-  }, []);
+  }, [tube, rolling, glitch]);
 
   return (
     <>
     <div className="tv" aria-hidden="true">
       <div className="tv-screen">
-        <canvas ref={grain} className="tv-grain" />
-        <div className="tv-lines" />
-        <div ref={roll} className="tv-roll" />
+        <canvas ref={grain} className="tv-grain" hidden={!tube} />
+        <div className="tv-lines" hidden={!tube} />
+        <div ref={roll} className="tv-roll" hidden={!rolling} />
         <div className="tv-vignette" />
         <canvas ref={band} className="tv-band" width={320} height={28} />
       </div>
@@ -268,11 +308,9 @@ export default function Cd5Tv() {
         <filter id="tv-barrel" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
           <feImage ref={mapImg} preserveAspectRatio="none" result="map" />
           {/* the rolling band's tear: no shift (grey) but where the band is (rollMap), added onto the bend */}
-          <feFlood floodColor="rgb(128,128,128)" result="flat" />
-          <feImage ref={rollImg} preserveAspectRatio="none" x="0" y="-9999" width="1" height="1" result="rollRows" />
-          <feMerge result="rollMap"><feMergeNode in="flat" /><feMergeNode in="rollRows" /></feMerge>
-          <feComposite in="map" in2="rollMap" operator="arithmetic" k1="0" k2="1" k3="1" k4="-0.502" result="both" />
-          <feDisplacementMap ref={mapDisp} in="SourceGraphic" in2="both" xChannelSelector="R" yChannelSelector="G" result="rolled" />
+          <feDisplacementMap ref={mapDisp} in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="bent" />
+          <feImage ref={rollImg} preserveAspectRatio="none" x="0" y="-9999" width="1" height="1" result="tearMap" />
+          <feDisplacementMap in="bent" in2="tearMap" scale={TEAR_SCALE} xChannelSelector="R" yChannelSelector="G" result="rolled" />
           {/* the displacement takes whole pixels, so type steps where the shift crosses one; a tube's
               softness smooths the steps */}
           <feGaussianBlur in="rolled" stdDeviation="0.6" />

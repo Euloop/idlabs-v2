@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Cd3Page, { BEFORE_PAINT } from '../cd-3/Cd3Page';
 import Cd5Tv from './Cd5Tv';
+import Cd6Film from '../cd-6/Cd6Film';
 
 /* /exp/cd-5's page: the set (Cd5Tv) at once; cd-3 as its picture, coming up as an old tube's does
    (cd5.css, "Switching on"): in the dark the point of light and the streak (Cd5Tv), then the picture,
@@ -20,7 +21,9 @@ import Cd5Tv from './Cd5Tv';
 const MOUNT = 450; // ms from load
 const UP = 850; // ms from load: the streak drawn out (cd5.css)
 
-export default function Cd5Page() {
+// film: the set showing old film in place of the tube's own texture (/exp/cd-7: cd-6's grain, dust, hairs
+// and scratches, under the bulge so they bend with the picture)
+export default function Cd5Page({ film = false }: { film?: boolean }) {
   const [on, setOn] = useState(false);
   const pic = useRef<HTMLDivElement>(null);
 
@@ -71,7 +74,8 @@ export default function Cd5Page() {
           {on && <Cd3Page script={false} noteApart />}
         </div>
       </div>
-      <Cd5Tv />
+      <Cd5Tv tube={!film} roll={!film} glitch={film} />
+      {film && <Cd6Film />}
     </>
   );
 }
