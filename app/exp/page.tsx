@@ -24,6 +24,8 @@ const GROUPS: { title: string; pages: [href: string, name: string, kind: string]
       ['/exp/cd', 'Creative Director', 'Option tabs'],
       ['/exp/cd-2', 'Creative Director', 'Told by the scroll'],
       ['/exp/cd-3', 'Creative Director', 'Editorial'],
+      ['/exp/cd-5', 'Creative Director', 'On an old TV'],
+      ['/exp/cd-5/music', 'TV sounds', 'Loader, base, glitch and music options'],
       ['/exp/careers', 'Careers', 'Large cards'],
       ['/exp/careers-2', 'Careers', 'Told by the scroll'],
       ['/exp/careers-clips', 'Careers', 'Clip ideas'],

@@ -38,3 +38,18 @@
 .xi-sub, .xi-kind { text-transform: uppercase; letter-spacing: 0.08em; }
 /* the Season Mix text in caps as well (tracking stays 0) */
 .xi-title, .xi-group-title, .xi-name { text-transform: uppercase; }
+
+/* /exp/cd-5/music: the track picker (MusicPicker) */
+.tm-controls { display: flex; gap: 20px; flex-wrap: wrap; }
+.tm-sw, .tm-play { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.tm-sw { font-size: 12px; color: #737373; }
+.tm-sw:hover, .tm-sw:focus-visible { color: #1a1a1a; }
+.tm-row { align-items: center; }
+.tm-play { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.tm-feel { font-size: 12px; line-height: 1.4; color: #a3a3a3; }
+.tm-play[aria-pressed='true'] .xi-name { color: #4a4a4a; }
+.tm-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.tm-state { color: #1a1a1a; }
+.tm-link { color: #a3a3a3; text-decoration: none; }
+.tm-link:hover { color: #4a4a4a; }
+.xi-group.tm-music-head { margin-bottom: 12px; }

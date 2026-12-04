@@ -1,0 +1,17 @@
+NOT CLEARED FOR RELEASE. Cut from "Real VHS/VCR intense distortion and interference VFX with sound
+(16:9 widescreen) [Free to use]" by RC-TV Video Europe, https://www.youtube.com/watch?v=CHp9rL8Y6yQ
+(@rc-tv). Its description: "Free to use for non-commercial purposes." Used on /exp only, to try them
+(2026-12-04, the user's pick); the company site is commercial use, so ask RC-TV before any ships, or
+swap them for CC0 recordings. Mono, 48kHz; loudest 50ms at about -14 dBFS, peaks capped at -1 dBFS.
+
+start.wav            0.65-2.40s  the VCR's PLAY motor and clunk into tape hiss, the hiss fading (the loader)
+bed-bars.wav         12-19s      tape hiss under the colour bars; looped (last 1s crossfaded), -30 dBFS RMS
+bed-play.wav         1.6-6.1s    hiss under the black PLAY screen; looped
+bed-blue.wav         21-31s      the quieter hiss under the blue screen; looped
+glitch-burst.wav     46.55-47.85 the loud white static burst (the switch's default)
+glitch-burst-2.wav   48.6-50.0   the second burst
+glitch-torn.wav      31.3-32.55  the orange tear
+glitch-choppy.wav    36.6-37.9   choppy breakup
+glitch-tracking.wav  41.05-42.35 tracking noise
+glitch-short.wav     19.45-19.95 a short hit
+stop.wav             51.3-51.9   STOP

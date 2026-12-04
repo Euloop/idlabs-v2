@@ -78,7 +78,7 @@ html[data-tv-up] .tv-edge { opacity: 1; transition: opacity 0.6s ease-out 0.6s; 
      0.30–0.85s  it draws out into a soft streak across the screen, a wide glow round it; then holds
    Then, once cd-3 is mounted and has measured its layout, and not before 0.85s (Cd5Page sets
    html[data-tv-up]):
-     +0–0.95s    the picture comes up out of the streak: cd-3 itself squashed to a bright line, held a
+     +0–0.6s     (0.95s till 2026-12-04, now played to the loader's sound) the picture comes up out of the streak: cd-3 itself squashed to a bright line, held a
                  moment, stretched to the full height by +0.6s, overshooting a little and settling, as
                  a tube's raster does; its edges feathered as they go (--f), washed out white
                  at first, the white burning off to +1.25s
@@ -98,7 +98,7 @@ html:has(.tv-dark):not([data-tv-done]) { background: #020203; }
 /* after, white: the bend and the tear sample a hair past the window's edges at times, and the site's
    dark ground showed there as a flicker along the sides */
 html[data-tv-done]:has(.tv-dark) { background: #fff; }
-html[data-tv-up] .tv-dark { animation: tv-off 0s linear 0.95s both; }
+html[data-tv-up] .tv-dark { animation: tv-off 0s linear 0.6s both; }
 /* the picture: cd-3 in a wrapper, clipped out of sight (not scaled) while it mounts and measures; the
    transform only while it comes up (backwards fill, none after), so cd-3's fixed parts are the
    window's again once it has. Its origin, the middle of the window, is set by Cd5Page. */
@@ -116,23 +116,27 @@ html[data-tv-up] .tv-pic-in {
      hard edge cutting across the dark */
   -webkit-mask-image: linear-gradient(to bottom, transparent var(--ct), #000 calc(var(--ct) + var(--f)), #000 calc(100% - var(--cb) - var(--f)), transparent calc(100% - var(--cb)));
   mask-image: linear-gradient(to bottom, transparent var(--ct), #000 calc(var(--ct) + var(--f)), #000 calc(100% - var(--cb) - var(--f)), transparent calc(100% - var(--cb)));
-  animation: tv-pic 0.95s linear backwards, tv-feather 0.95s linear both;
+  animation: tv-pic 0.6s linear backwards, tv-feather 0.6s linear both;
 }
 html[data-tv-done] .tv-pic-in { -webkit-mask-image: none; mask-image: none; }
 @property --f { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @keyframes tv-feather {
-  0%, 12.5% { --f: 30vh; }
-  63% { --f: 9vh; animation-timing-function: ease-out; }
-  90% { --f: 0px; }
+  0%, 6% { --f: 30vh; }
+  37.5% { --f: 9vh; animation-timing-function: ease-out; }
+  75% { --f: 0px; }
   100% { --f: 0px; }
 }
 @keyframes tv-pic {
   /* clipped to the window's part of the page (--ct, --cb: Cd5Page), in its own coordinates, so what
      is squashed is one screen and both edges open evenly, not the page's whole height */
+  /* played to the loader's sound (2026-12-04, the user; rc/start.wav, Cd5Sound): the picture pops out of
+     the streak on the PLAY clunk (0s), overshoots on the first click after it (+0.225s) and dips back on
+     the second (+0.325s), settling by +0.45s */
   0% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1.03, 0.004); animation-timing-function: ease-in; }
-  12.5% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1.02, 0.03); animation-timing-function: cubic-bezier(0.4, 0.1, 0.25, 1); }
-  63% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1, 1.03); animation-timing-function: ease-in-out; }
-  80% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1, 0.992); animation-timing-function: ease-out; }
+  6% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1.02, 0.03); animation-timing-function: cubic-bezier(0.3, 0.2, 0.2, 1); }
+  37.5% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1, 1.03); animation-timing-function: ease-in-out; }
+  54% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: scale(1, 0.99); animation-timing-function: ease-out; }
+  75% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: none; }
   99.9% { clip-path: inset(var(--ct) 0 var(--cb) 0); transform: none; }
   100% { clip-path: none; transform: none; }
 }
@@ -183,3 +187,24 @@ html[data-tv] .cd.cd3 {
   font: 400 12px/1 var(--mono); letter-spacing: 0.02em; color: #b5b5b5; mix-blend-mode: difference;
 }
 .tv-sound:hover, .tv-sound:focus-visible { color: #8a8a8a; }
+
+/* The plain site (Cd5Switch, html[data-tv-off]): the set's layers gone, cd-3 as it is */
+html[data-tv-off] .tv, html[data-tv-off] .tv-bulge, html[data-tv-off] .tv-edge, html[data-tv-off] .film { display: none; }
+html[data-tv][data-tv-off] .cd.cd3 { text-shadow: none; }
+/* the switch: as the sound's, at the bottom right; there once the picture has come up */
+.tv-switch {
+  position: fixed; bottom: 22px; right: 28px; z-index: 63;
+  padding: 6px 0; border: 0; background: none; cursor: pointer;
+  font: 400 12px/1 var(--mono); letter-spacing: 0.02em; color: #b5b5b5; mix-blend-mode: difference;
+  opacity: 0; pointer-events: none;
+}
+html[data-tv-done] .tv-switch { opacity: 1; pointer-events: auto; transition: opacity 0.6s ease-out; }
+.tv-switch:hover, .tv-switch:focus-visible { color: #8a8a8a; }
+@media (prefers-reduced-motion: reduce) { .tv-switch { opacity: 1; pointer-events: auto; } }
+/* the plain site has no set to hear: the sound's switch goes with it */
+html[data-tv-off] .tv-sound { display: none; }
+/* the glitch between them, over everything */
+.tv-glitch {
+  position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; display: none;
+  pointer-events: none; image-rendering: pixelated;
+}

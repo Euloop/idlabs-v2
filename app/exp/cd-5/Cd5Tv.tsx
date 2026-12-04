@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { level } from './hiss';
 
 /* The old TV over /exp/cd-3 (cd-5). One fixed layer, never taking the pointer:
    - the screen: the whole window, no bezel or rounded corners (the user wants it full screen,
@@ -193,9 +194,11 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
     const bW = band.current!.width, bH = band.current!.height;
     const bImg = b.createImageData(bW, bH);
 
+    // crack: how hard the hiss is crackling now (hiss.ts: 0 its usual, 1 its loudest crackles)
+    let crack = 0;
     const drawGrain = () => {
       for (let i = 0; i < px.length; i++) {
-        const v = (205 + Math.random() * 50) | 0; // light specks: the page stays white (2026-12-03)
+        const v = (205 - 55 * crack + Math.random() * (50 + 55 * crack)) | 0; // light specks (the page stays white, 2026-12-03), darker ones on a crackle
         px[i] = 0xff000000 | (v << 16) | (v << 8) | v;
       }
       g.putImageData(gImg, 0, 0);
@@ -208,7 +211,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       d.fill(0);
       for (let y = 0; y < bH; y++) {
         const depth = y / (bH - 1); // 0 top … 1 foot
-        const density = Math.pow(depth, 2.2) * (0.55 + 0.25 * Math.sin(t / 900 + y * 0.35));
+        const density = Math.pow(depth, 2.2) * (0.55 + 0.25 * Math.sin(t / 900 + y * 0.35)) * (0.6 + 1.3 * crack);
         const tear = Math.random() < 0.04 ? (Math.random() * 40) | 0 : 0;
         for (let x = 0; x < bW; x++) {
           if (Math.random() > density) continue;
@@ -251,10 +254,18 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
     let last = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
+      if ('tvOff' in root.dataset) return; // switched off (Cd5Switch): nothing drawn
       frame++;
-      // the grain at film's pace and the band a little faster: each redraw refilters the bend
-      if (tube && frame % 5 === 0) drawGrain();
-      if (frame % 4 === 0) drawBand(now);
+      /* the texture played to the base hiss (2026-12-04, the user: the look matched to the sound;
+         hiss.ts): calm at its usual, on a crackle the grain darker and redrawn every other frame, its
+         layer a shade stronger, and the tracking band busier */
+      const lv = level(now);
+      crack = Math.min(1, Math.max(0, (lv - 1.15) / 1.2));
+      const busy = crack > 0.15;
+      if (tube && frame % (busy ? 2 : 5) === 0) drawGrain();
+      if (frame % (busy ? 2 : 4) === 0) drawBand(now);
+      const op = (0.1 + 0.1 * crack).toFixed(2);
+      if (gc.style.opacity !== op) gc.style.opacity = op;
       const H = window.innerHeight;
       const away = -0.4 * H; // the band's centre, above the window
       if (!('tvUp' in root.dataset)) { put(away, mapH, mapAmp, false); return; }
@@ -264,6 +275,10 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       // a glitch: the tear's map taken over by a thin strip, torn hard, jittering, for a moment
       const dt = last ? now - last : 0;
       last = now;
+      // the loudest crackles: a thin strip torn for a moment, as the hiss spits
+      if (!burst && lv >= 2.3 && Math.random() < 0.3) {
+        burst = { end: now + 50 + Math.random() * 80, y: H * (0.05 + Math.random() * 0.9), h: Math.round(2 + Math.random() * 4), amp: 3 + Math.random() * 4 };
+      }
       if (glitch && !burst && Math.random() < dt / GLITCH_EVERY) {
         burst = { end: now + 90 + Math.random() * 220, y: H * (0.05 + Math.random() * 0.9), h: Math.round(14 + Math.random() * 70), amp: GLITCH_PX * (0.5 + Math.random() * 0.5) };
       }

@@ -5,6 +5,7 @@ import Cd3Page, { BEFORE_PAINT } from '../cd-3/Cd3Page';
 import Cd5Tv from './Cd5Tv';
 import Cd6Film from '../cd-6/Cd6Film';
 import Cd5Sound from './Cd5Sound';
+import Cd5Switch from './Cd5Switch';
 
 /* /exp/cd-5's page: the set (Cd5Tv) at once; cd-3 as its picture, coming up as an old tube's does
    (cd5.css, "Switching on"): in the dark the point of light and the streak (Cd5Tv), then the picture,
@@ -52,11 +53,14 @@ export default function Cd5Page({ film = false }: { film?: boolean }) {
     document.fonts.ready.then(() => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (!alive) return;
+        // when the picture will come up, so the loader's sound can be started to land on it (Cd5Sound)
+        const wait = Math.max(0, UP - performance.now());
+        window.dispatchEvent(new CustomEvent('cd5-up-at', { detail: performance.now() + wait }));
         t = window.setTimeout(() => {
           root.dataset.tvUp = '';
           // the picture's feathering mask off once it has come up (cd5.css)
           t = window.setTimeout(() => { root.dataset.tvDone = ''; }, 1000);
-        }, Math.max(0, UP - performance.now()));
+        }, wait);
       }));
     });
     return () => {
@@ -79,6 +83,8 @@ export default function Cd5Page({ film = false }: { film?: boolean }) {
       {film && <Cd6Film />}
       {/* the set's sound: switching on, then a projector running (Cd5Sound) */}
       <Cd5Sound />
+      {/* the set off and on: the plain site, through a black glitch (Cd5Switch) */}
+      <Cd5Switch />
     </>
   );
 }

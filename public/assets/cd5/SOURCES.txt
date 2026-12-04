@@ -13,3 +13,33 @@ tv-bed.wav     "CRT TV Whine" by Fission9, 2–9s, 21dB down, under "continuous 
                loops (6s, 44.1kHz mono: the whine is near 15.7kHz)
                https://freesound.org/people/Fission9/sounds/693863/
                https://freesound.org/people/Jace/sounds/35291/
+
+Music (2026-12-04), Freesound's HQ previews (128kbps MP3), as downloaded; filtered live (Cd5Sound):
+music-slow-easy.mp3   "Slow and Easy.wav" by BaDoink (91s; calm, mellow, jazz), the default
+                      https://freesound.org/people/BaDoink/sounds/538501/
+music-sweetvibe.mp3   "SweetVibe." by Bigvegie (72s), ?music=vibe
+                      https://freesound.org/people/Bigvegie/sounds/574524/
+tv-glitch.mp3         "VHS Glitch" by Sassaby (1.2s), the set switched off and on (Cd5Switch), as downloaded
+                      https://freesound.org/people/Sassaby/sounds/264935/
+
+More music options (2026-12-04), for /exp/cd-5/music (app/exp/cd-5/music.ts), Freesound HQ previews,
+all CC0 1.0, licences checked on each page 2026-12-04:
+music-lounge-piano.mp3  "Lounge Piano Loop" by NearTheAtmoshphere   https://freesound.org/s/704972/
+music-somber-piano.mp3  "Old Piano - Somber Chords" by DeVern       https://freesound.org/s/427307/
+music-vinyl.mp3         "Old vinyl piano song" by OSFX              https://freesound.org/s/414195/
+music-oldie.mp3         "Jazz loop" by FrankyBoomer                 https://freesound.org/s/261100/
+music-elevator.mp3      "Elevator Music" by deleted_user_8803593    https://freesound.org/s/489999/
+music-bossa.mp3         "Short Elevator Music Loop" by BlondPanda   https://freesound.org/s/659889/
+music-vibraphone.mp3    "Vibraphone Loop (1)" by Beetlemuse         https://freesound.org/s/559497/
+music-music-box.mp3     "gentle music box" by Yuval                 https://freesound.org/s/210799/
+music-drone.mp3         "Warm Ambient Drone" by indigo.cloud        https://freesound.org/s/255169/
+
+Ambient options, like a film (2026-12-04), for /exp/cd-5/music, Freesound HQ previews, all CC0 1.0,
+licences checked on each page 2026-12-04:
+music-opening-scene.mp3   "Opening Scene.wav" by eliasyian                     https://freesound.org/s/140481/
+music-beneath.mp3         "beneath ambient 2.wav" by tradeshowmusic            https://freesound.org/s/136721/
+music-slow-cinematic.mp3  "Slow Cinematic Music.wav" by DeVern                 https://freesound.org/s/384202/
+music-film-for-music.mp3  "film for a music.wav" by evanjones4                 https://freesound.org/s/411651/
+music-cosmic-glow.mp3     "Cosmic Glow" by Andrewkn                            https://freesound.org/s/391438/
+music-listen.mp3          "Listen" by Andrewkn                                 https://freesound.org/s/379805/
+music-sad-pad.mp3         "sad pad looping (consolidated).wav" by SamplingSamTheMarylandMan  https://freesound.org/s/466300/

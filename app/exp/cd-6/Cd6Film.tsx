@@ -144,6 +144,7 @@ export default function Cd6Film() {
     let raf = 0, last = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
+      if ('tvOff' in document.documentElement.dataset) return; // the set switched off (cd-7, Cd5Switch)
       if (now - last < 1000 / FPS) return;
       last = now;
       frame();
