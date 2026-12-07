@@ -168,8 +168,10 @@ const FOUNDERS: Founder[] = [
    switched by the bar at the bottom while the section is on screen, kept in the address (?group=) */
 const GROUP_OPTS: ['cards' | 'cluster', string][] = [['cluster', 'Cluster'], ['cards', 'Cards']]; // the cluster first: the primary (2026-12-08)
 const groupInView = (r: DOMRect, vh: number) => r.top < vh * 0.7 && r.bottom > vh * 0.3;
-function TheGroup() {
-  const [v, setV] = useOption('group', GROUP_OPTS, 'cluster');
+function TheGroup({ fixed }: { fixed?: 'cards' | 'cluster' }) {
+  const [opt, setV] = useOption('group', GROUP_OPTS, 'cluster');
+  // a route that fixes the variant (/exp/pocket-fm-cards) shows it alone, without the switch
+  const v = fixed ?? opt;
   const box = useRef<HTMLDivElement>(null);
   // a variant mounted after the page has started its reveal: let it in at once
   useEffect(() => {
@@ -179,8 +181,8 @@ function TheGroup() {
   return (
     <div className="pl-group" ref={box}>
       {v === 'cluster' ? <FounderCluster founders={FOUNDERS} /> : <FounderCards />}
-      <OptionTabs label="The group options" selector=".pl-group" when={groupInView}
-        groups={[{ label: 'The group', options: GROUP_OPTS, value: v, onChange: (x) => setV(x as typeof v) }]} />
+      {!fixed && <OptionTabs label="The group options" selector=".pl-group" when={groupInView}
+        groups={[{ label: 'The group', options: GROUP_OPTS, value: v, onChange: (x) => setV(x as typeof v) }]} />}
     </div>
   );
 }
@@ -439,7 +441,7 @@ function Sankey() {
   );
 }
 
-export default function PocketFmLeft() {
+export default function PocketFmLeft({ group }: { group?: 'cards' | 'cluster' } = {}) {
   useFrameVars();
   useEffect(() => {
     const els = [...document.querySelectorAll<HTMLElement>('.pv-r')];
@@ -475,7 +477,7 @@ export default function PocketFmLeft() {
 
       <Section n="1" title="Cross-pollination of founder folllowing">
         <P text="When one founder likes a post from another, everyone who follows the first founder sees it - investors, operators, other CEOs. Each founder gets organic access to the most important people following every other founder in the group" />
-        <TheGroup />
+        <TheGroup fixed={group} />
       </Section>
 
       <Section n="2" title="Employ 5x more influencers, reach 90% of all target investors at 1/3rd the cost (bulk discount)" aside={<Sankey />}>

@@ -23,6 +23,7 @@ const GROUPS: { title: string; pages: [href: string, name: string, kind: string]
     pages: [
       ['/exp/pocket-fm', 'Pocket FM Founder Accelerator', 'Centred'],
       ['/exp/pocket-fm-left', 'Pocket FM Founder Accelerator', 'Left-aligned, the group as a cluster (or cards)'],
+      ['/exp/pocket-fm-cards', 'Pocket FM Founder Accelerator', 'Left-aligned, the group as cards'],
       ['/exp/pocket-fm-diagrams', 'Pocket FM Founder Accelerator', 'Diagrams, first prototype'],
       ['/exp/cd', 'Creative Director', 'Option tabs'],
       ['/exp/cd-2', 'Creative Director', 'Told by the scroll'],
