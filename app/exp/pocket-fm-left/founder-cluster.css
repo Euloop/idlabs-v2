@@ -1,0 +1,123 @@
+/* FounderCluster: section 1's founders as one network (2026-12-08). One ink on the page's ground:
+   pale until the post reaches it, ink once it has. Mono caps for everything small, Season Mix for the
+   founders' names, as the cards. */
+
+.pl .pl-group { justify-self: stretch; min-width: 0; width: 100%; }
+
+.fc { margin-top: 48px; width: 100%; color: var(--ink); }
+.fc-stage { position: relative; width: 100%; }
+.fc svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fc text { font-family: var(--mono); font-feature-settings: 'ss01', 'ss02'; text-transform: uppercase; letter-spacing: .05em; }
+
+/* the apparatus */
+.fc-gridline { fill: none; stroke: #141414; stroke-width: .5; opacity: .14; }
+.fc-patch { pointer-events: none; }
+.fc-cross path { stroke: #141414; stroke-width: 1; opacity: .5; }
+.fc-reg { fill: #141414; }
+
+/* edges: hairlines; the group's own, between the founders, a shade darker; lit as the post passes */
+.fc-e { stroke: #141414; stroke-width: .7; opacity: .1; transition: opacity .35s ease; }
+.fc-e.group { stroke-width: 1; opacity: .45; }
+.fc-e.on { opacity: .42; transition: opacity .45s ease var(--d); }
+
+/* followers */
+.fc-n { fill: #c9c9c6; transition: fill .35s ease; }
+.fc-n.on { fill: #1f1f1f; transition: fill .3s ease var(--d); }
+
+/* named followers: squares, their names coming up as the post reaches them */
+.fc-sq { fill: #fcfcfc; stroke: #9a9a96; stroke-width: 1; transition: fill .35s ease, stroke .35s ease; }
+.fc-named.on .fc-sq { fill: #1f1f1f; stroke: #1f1f1f; transition: fill .3s ease var(--d), stroke .3s ease var(--d); }
+.fc-lab {
+  fill: #1f1f1f; opacity: 0; transition: opacity .25s ease;
+  paint-order: stroke; stroke: #fcfcfc; stroke-width: 3px; stroke-linejoin: round;
+}
+.fc-lab .fc-firm { fill: #8a8a86; }
+.fc-named.on .fc-lab { opacity: 1; transition: opacity .4s ease calc(var(--d) + .1s); }
+
+/* founders */
+.fc-hub { cursor: pointer; }
+.fc-hub-ring { fill: #fcfcfc; stroke: #141414; stroke-width: 1; }
+.fc-hub-core { fill: #141414; }
+.fc-hub.post .fc-hub-ring { animation: fc-pulse 1.4s ease-out 2; }
+@keyframes fc-pulse { 0% { stroke-width: 1; } 30% { stroke-width: 4; } 100% { stroke-width: 1; } }
+.fc-hub-lab { font-family: var(--say) !important; text-transform: none !important; letter-spacing: 0 !important; fill: #141414; paint-order: stroke; stroke: #fcfcfc; stroke-width: 4px; }
+.fc-step { opacity: 0; transition: opacity .2s ease; }
+.fc-step.on { opacity: 1; }
+.fc-step rect { fill: #141414; }
+.fc-step text { fill: #fff; letter-spacing: .04em; }
+
+/* the post travelling from its author to the founder who liked it */
+.fc-travel { stroke: #141414; stroke-width: 2.2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.fc-travel.on { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .9s cubic-bezier(.45, 0, .2, 1), opacity .1s; }
+
+.fc-leader polyline { fill: none; stroke: #141414; stroke-width: .8; opacity: .35; transition: opacity .3s ease; }
+.fc-leader rect { fill: #141414; }
+.fc-leader.on polyline { opacity: 1; }
+
+/* the callouts: the cards' content, small */
+.fc-call {
+  position: absolute; width: 188px; padding: 14px; background: #fff; outline: 1px solid #ebebe8; outline-offset: -1px;
+  border-radius: 4px; cursor: default; transition: outline-color .3s ease;
+}
+.fc-call.on { outline-color: #141414; }
+.fc-call:focus-visible { outline: 1px solid #141414; }
+.fc-call-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.fc-photo { display: block; width: 44px; height: 44px; overflow: hidden; background: #e3e3e3; }
+.fc-photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.fc-tag {
+  padding: 3px 6px; background: #141414; color: #fff;
+  font: 400 10px/1 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .05em; text-transform: uppercase;
+}
+.fc-name { margin: 12px 0 2px; font: 400 22px/1.05 var(--say); letter-spacing: -0.015em; }
+.fc-micro, .fc-line {
+  margin: 0; font: 400 10px/1.45 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .05em; text-transform: uppercase;
+}
+.fc-micro { color: #8a8a86; }
+.fc-line { margin-top: 10px; color: #3d3d3a; }
+
+/* the caption: the three steps, each inked as it happens */
+.fc-cap {
+  display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 28px 0 0;
+  font: 400 11.5px/1.5 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .05em; text-transform: uppercase;
+}
+.fc-cap span { color: #c2c2be; transition: color .3s ease; }
+.fc-cap span.on { color: #141414; }
+
+/* phones: the graph tall, the callouts listed under it */
+.fc.tall .fc-list { display: grid; gap: 12px; margin-top: 24px; }
+.fc.tall .fc-call { position: static; width: auto; }
+.fc.tall .fc-cap { gap: 4px; flex-direction: column; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fc *, .fc *::before { transition: none !important; animation: none !important; }
+}
+
+/* while one founder's network is lit, the rest of the group steps back */
+.fc-n, .fc-named { transition-property: fill, opacity; }
+.fc[data-spread] .fc-n:not(.on), .fc[data-spread] .fc-named:not(.on) { opacity: .45; transition: opacity .6s ease .3s; }
+.fc[data-spread] .fc-e:not(.on):not(.group) { opacity: .05; transition: opacity .6s ease .3s; }
+
+/* the original inks, finer (2026-12-08): the softened greys read dull; the colours as they were, every
+   line thinner instead */
+.fc-e { stroke-width: .45; }
+.fc-e.group { stroke-width: .6; }
+.fc-travel { stroke-width: 1.2; }
+.fc-hub-ring { stroke-width: .7; }
+.fc-sq { stroke-width: .7; }
+.fc-leader polyline { stroke-width: .5; }
+@keyframes fc-pulse { 0% { stroke-width: .7; } 30% { stroke-width: 2.5; } 100% { stroke-width: .7; } }
+
+/* centred on the page (2026-12-08): the graph balanced on the stage's middle, the caption under it centred */
+.fc-cap { justify-content: center; text-align: center; }
+.fc.tall .fc-cap { align-items: center; }
+
+/* the leaders (2026-12-08): a fine line with square turns, ending in a port on the card's edge (a small
+   open square, half over the border), filled when that founder's network is lit */
+.fc-leader path { fill: none; stroke: #141414; stroke-width: .5; opacity: .35; transition: opacity .3s ease; }
+.fc-leader.on path { opacity: 1; }
+.fc-leader .fc-port { fill: #fcfcfc; stroke: #141414; stroke-width: .7; transition: fill .3s ease; }
+.fc-leader.on .fc-port { fill: #141414; }
+.fc-stage svg { position: relative; z-index: 1; pointer-events: none; }
+.fc-stage svg .fc-hub { pointer-events: auto; }
+.fc-cap { margin-top: 72px; } /* more air between the cards and the caption (2026-12-08) */
+.fc-cap { column-gap: 64px; } /* the three steps further apart (2026-12-08) */

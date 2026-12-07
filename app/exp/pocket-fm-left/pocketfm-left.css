@@ -1,0 +1,509 @@
+/* /exp/pocket-fm-left: over pocketfm.css, everything under .pl. The page on #FAFAFA, white for cards;
+   one column, left-aligned, starting ~21% in (the reference), the founder cards running past the
+   right edge. No bold: names and heads in Season Mix 400. */
+.pl {
+  --bg: #fafafa; --card: #fff; --card-rule: #ebebeb;
+  --col-l: max(24px, 21vw); --col-w: min(880px, calc(100vw - var(--col-l) - 24px));
+  background: var(--bg);
+}
+html:has(.pl), html:has(.pl) body { background: #fafafa; }
+.pl::before { background: linear-gradient(#fafafa 45%, rgb(250 250 250 / 0)); }
+
+/* the wordmark at the column's left edge */
+.pl .pv-mark { left: var(--col-l); translate: none; }
+
+/* the hero, and every section: one left-aligned column */
+.pl .pv-hero {
+  width: var(--col-w); margin-left: var(--col-l); padding-inline: 0;
+  justify-items: start; place-content: center start; text-align: left;
+}
+.pl .pv-lede { max-width: 46em; text-wrap: pretty; }
+.pl .pv-sec { width: var(--col-w); margin: 0 0 0 var(--col-l); justify-items: start; }
+.pl .pv-head { justify-items: start; text-align: left; }
+.pl .pv-h2 { max-width: 22em; }
+.pl .pv-p { text-align: left; max-width: 46em; }
+.pl .pv-list { text-align: left; }
+.pl .pv-h3 { text-align: left; }
+.pl .pv-h3.pv-wtitle { margin-top: 96px; }
+
+/* the writers: four to a row from the left, no centring of the second row */
+.pl .pv-writers { width: 100%; grid-template-columns: repeat(4, 1fr); gap: 64px 32px; }
+.pl .pv-writer, .pl .pv-writer:nth-child(n) { grid-column: auto; justify-items: start; text-align: left; }
+.pl .pv-wnote { max-width: none; }
+@media (max-width: 900px) { .pl .pv-writers { grid-template-columns: 1fr 1fr; } .pl .pv-writer:nth-child(7) { max-width: none; justify-self: stretch; } }
+
+/* white where things sit on the page: the tables' rows stay open (rules only) on the grey */
+
+/* section 1: the founder cards, a row that bleeds off the right edge */
+.pl-cards { width: 100%; margin-top: 56px; }
+.pl-rail {
+  display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain;
+  margin-right: calc(-1 * (100vw - var(--col-l) - var(--col-w))); padding: 0 24px 4px 0;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.pl-rail::-webkit-scrollbar { display: none; }
+.pl-card {
+  flex: 0 0 min(684px, calc(100vw - var(--col-l) - 48px)); scroll-snap-align: start;
+  display: grid; grid-template-rows: auto 1fr auto; min-height: 440px;
+  padding: 28px 28px 32px; background: var(--card); border: 1px solid var(--card-rule);
+}
+.pl-card-top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.pl-name { margin: 0; font: 400 clamp(26px, 2.6vw, 36px)/1.12 var(--say); letter-spacing: -0.02em; }
+.pl-name .pv-w { --wc: var(--ink); }
+.pl-tag {
+  flex: none; padding: 5px 8px; background: #1f1f1f; color: #fff;
+  font: 400 11px/1.2 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .06em; text-transform: uppercase;
+}
+.pl-card-mid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 40px 0; }
+.pl-line {
+  margin: 0; max-width: 18em;
+  font: 400 13px/1.6 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .05em; text-transform: uppercase;
+}
+.pl-line .pv-w { --wc: #4a4a4a; }
+.pl-cross { position: relative; width: 46px; height: 46px; }
+.pl-cross::before, .pl-cross::after { content: ''; position: absolute; background: #1f1f1f; }
+.pl-cross::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.pl-cross::after { top: 50%; left: 0; right: 0; height: 1px; }
+.pl-card-people { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+.pl-card-people ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
+.pl-card-people li {
+  font: 400 11.5px/1.5 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .05em; text-transform: uppercase;
+}
+.pl-card-people li .pv-w { --wc: #1f1f1f; }
+.pl-card-people .pl-label .pv-w { --wc: #9a9a9a; }
+/* the second column starts level with the first one's first name, under the label's line */
+.pl-card-people ul + ul { padding-top: 0; }
+
+.pl-arrows { display: flex; gap: 8px; margin-top: 20px; }
+.pl-arrows button {
+  width: 36px; height: 36px; border: 1px solid var(--card-rule); background: var(--card); cursor: pointer;
+  font: 400 14px/1 var(--mono); color: #4a4a4a; transition: border-color 160ms ease, color 160ms ease;
+}
+.pl-arrows button:hover { border-color: #c8c8c8; color: #141414; }
+.pl-arrows button:focus-visible { outline: 1px solid #8f8f8f; outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .pl { --col-l: 20px; --col-w: calc(100vw - 40px); }
+  .pl-card { min-height: 0; padding: 20px; }
+  .pl-card-mid { grid-template-columns: 1fr auto; gap: 16px; padding: 28px 0; }
+  .pl-card-people { grid-template-columns: 1fr; }
+  .pl-card-people ul + ul { margin-top: 8px; }
+}
+
+/* one track, as wide as the column and no wider: left to itself the section's grid track grew to the
+   row of cards' full width (and a paragraph's max-content on phones), so the rail had nothing to
+   scroll and the page ran off to the right */
+.pl .pv-sec { grid-template-columns: minmax(0, 1fr); }
+.pl .pv-sec > * { max-width: 100%; min-width: 0; }
+.pl .pv-p { max-width: min(46em, 100%); }
+html:has(.pl) { overflow-x: clip; }
+
+/* the founder cards, after the badge reference (2026-12-08): a taller card with round corners and a
+   lot of air; the facts pinned to the corners, each with a tiny grey label under it; a thin crosshair
+   in the dead centre, a small block of text to its left; the people resting on the bottom edge */
+.pl-rail { gap: 20px; }
+.pl-card {
+  position: relative; flex-basis: min(520px, calc(100vw - var(--col-l) - 48px));
+  min-height: 640px; padding: 32px; border-radius: 16px; border: 1px solid #ececec;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 0;
+}
+.pl-card-top { display: flex; justify-content: space-between; align-items: start; gap: 24px; }
+.pl-name { font-size: clamp(30px, 2.8vw, 40px); line-height: 1.02; letter-spacing: -0.03em; max-width: 6.5em; }
+.pl-micro {
+  margin: 10px 0 0; max-width: 24em;
+  font: 400 10px/1.4 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .06em; text-transform: uppercase;
+}
+.pl-micro .pv-w, .pl-micro.pv-fade { --wc: #9a9a9a; color: #9a9a9a; }
+.pl-right { display: grid; justify-items: end; text-align: right; }
+.pl-tag { padding: 6px 8px; font-size: 10.5px; }
+
+/* the middle: the crosshair at the card's centre, the line to its left, both on the card's midline */
+.pl-card-mid { position: static; display: block; padding: 0; }
+.pl-cross { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; translate: -50% -50%; }
+.pl-line {
+  position: absolute; left: 32px; top: 50%; translate: 0 -50%; max-width: min(15em, calc(50% - 64px));
+  font-size: 10.5px; line-height: 1.5; letter-spacing: .05em;
+}
+
+/* the people: label, then the names in two columns, resting on the bottom edge */
+.pl-card-people { display: block; }
+.pl-card-people .pl-label { margin: 0 0 14px; }
+.pl-card-people ul { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 24px; }
+.pl-card-people ul + ul { margin: 0; }
+.pl-card-people li { font-size: 10.5px; line-height: 1.45; letter-spacing: .05em; }
+
+@media (max-width: 720px) {
+  .pl-card { min-height: 560px; padding: 22px; border-radius: 14px; }
+  .pl-line { left: 22px; max-width: calc(50% - 44px); }
+  .pl-card-people ul { grid-template-columns: 1fr; gap: 7px; }
+}
+
+/* phones: the middle in the flow (pinned to the centre it ran into the people), line left, cross right */
+@media (max-width: 720px) {
+  .pl-card { min-height: 0; }
+  .pl-card-mid { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 72px 0; }
+  .pl-line, .pl-cross { position: static; translate: none; }
+  .pl-line { max-width: 16em; }
+  .pl-cross { flex: none; }
+}
+
+/* bigger cards, more empty space (2026-12-08) */
+.pl-card { flex-basis: min(680px, calc(100vw - var(--col-l) - 48px)); min-height: min(820px, 92svh); padding: 44px; border-radius: 18px; }
+.pl-name { font-size: clamp(34px, 3.2vw, 48px); }
+.pl-line { left: 44px; max-width: min(15em, calc(50% - 80px)); }
+.pl-card-people .pl-label { margin-bottom: 16px; }
+@media (max-width: 720px) {
+  .pl-card { min-height: 0; padding: 28px; }
+  .pl-card-mid { padding: 120px 0; }
+}
+
+/* phones, last so they win: the line in the flow at its own width, the cross a 32px box of its own
+   (static, its lines stretched over the whole card) */
+@media (max-width: 720px) {
+  .pl-line { position: static; translate: none; max-width: 16em; }
+  .pl-cross { position: relative; left: auto; top: auto; translate: none; }
+}
+
+/* wider and shorter cards, the row draggable (2026-12-08) */
+.pl-card { flex-basis: min(880px, calc(100vw - var(--col-l) - 48px)); min-height: min(580px, 80svh); padding: 40px; }
+.pl-line { left: 40px; }
+.pl-rail { cursor: grab; user-select: none; -webkit-user-select: none; }
+.pl-rail[data-drag] { cursor: grabbing; scroll-snap-type: none; }
+.pl-rail img, .pl-rail canvas { -webkit-user-drag: none; }
+@media (max-width: 720px) {
+  .pl-card { min-height: 0; padding: 28px; }
+  .pl-card-mid { padding: 72px 0; }
+  .pl-line { left: auto; }
+}
+
+/* the text in a 512px column centred on the screen, left-aligned inside it, as the home page's hero copy
+   (2026-12-08). Tables, Outcomes and the writers keep the wider column (1000px, centred); the founder
+   cards start at the text's left edge and run off to the right. */
+.pl {
+  --col-w: min(1000px, calc(100vw - 48px)); --col-l: calc((100vw - var(--col-w)) / 2);
+  --text-w: min(512px, calc(100vw - 48px)); --text-l: calc((100vw - var(--text-w)) / 2);
+}
+.pl .pv-mark { left: var(--text-l); }
+.pl .pv-hero { width: var(--text-w); margin-left: var(--text-l); }
+.pl .pv-lede { max-width: none; }
+.pl .pv-sec { width: var(--col-w); margin-left: var(--col-l); }
+.pl .pv-head, .pl .pv-sec > .pv-p, .pl .pv-sec > .pv-h3, .pl .pv-sec > .pv-list {
+  justify-self: center; width: var(--text-w); max-width: var(--text-w);
+}
+.pl .pv-h2 { max-width: none; }
+.pl-cards { margin-left: calc(var(--text-l) - var(--col-l)); width: auto; }
+.pl-rail { margin-right: calc(-1 * var(--col-l)); }
+@media (max-width: 720px) {
+  .pl { --col-w: calc(100vw - 40px); --text-w: calc(100vw - 40px); }
+}
+
+/* the cards' box stretches to the column (shrink-to-fit made it as wide as all three cards) */
+.pl-cards { justify-self: stretch; min-width: 0; }
+
+/* the row runs edge to edge of the screen (cards dragged left slide off the screen, not cut at the text
+   column); padded and snapped so the first card still starts at the text's left edge */
+.pl-rail { margin-left: calc(-1 * var(--text-l)); padding-left: var(--text-l); scroll-padding-left: var(--text-l); }
+
+/* square portraits on this page (2026-12-08) */
+.pl .pv-face { border-radius: 0; }
+
+/* one left edge for everything (2026-12-08): the writers, the tables and Outcomes start at the text
+   column's left, as the text and the cards do, and run right to the wide column's edge */
+.pl .pv-writers, .pl .pv-table, .pl .pv-cols {
+  justify-self: stretch; width: auto; min-width: 0;
+  margin-left: calc(var(--text-l) - var(--col-l));
+}
+.pl .pv-writers { gap: 56px 28px; }
+
+/* free, smooth scrolling: no snapping at all (2026-12-08) */
+.pl-rail, .pl-rail[data-drag] { scroll-snap-type: none; scroll-behavior: auto; }
+
+/* the home page's frame (page.tsx, as /about): the page clear so the fixed rails show through it, the
+   ground #FAFAFA under them (the light backdrop and the header's band in it), no wordmark or fade of
+   our own: the site's navbar (SiteChrome) is the header */
+.pl { background: transparent; }
+.pl::before { display: none; }
+html:has(.pl) .backdrop-light { background: #fafafa; }
+html:has(.pl) .frame.lg-veil::before { background: linear-gradient(#fafafa 64px, rgb(250 250 250 / 0)); }
+
+/* corner radius at most 8px (2026-12-08) */
+.pl-card, .pl-card:nth-child(n) { border-radius: 8px; }
+@media (max-width: 720px) { .pl-card { border-radius: 8px; } }
+
+/* [Closed] on its own (no "status"), centred on the name's first line (2026-12-08): the name's size in
+   --nm; the tag (24px tall) dropped by half the line less half itself */
+.pl-card { --nm: clamp(34px, 3.2vw, 48px); }
+.pl-name { font-size: var(--nm); }
+.pl-tag { display: block; height: 24px; padding: 0 8px; line-height: 24px; margin-top: calc(var(--nm) * 0.51 - 12px); }
+
+/* under the header, as /about (.lg z-index 1): the band (.lg-veil, 5) and the navbar (SiteChrome, 6) stay over the page and its cards */
+.pv.pl { z-index: 1; }
+
+/* the founder's photo on the card: square, dithered, at the right on the card's midline, mirroring the
+   line at the left, the crosshair between them */
+.pl-photo { position: absolute; right: 40px; top: 50%; translate: 0 -50%; width: 132px; height: 132px; overflow: hidden; background: #ececea; }
+.pl-photo canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity .4s ease; }
+.pl-photo canvas[data-ready] { opacity: 1; }
+@media (max-width: 720px) {
+  .pl-card-mid { flex-wrap: wrap; }
+  .pl-photo { position: static; translate: none; order: -1; width: 96px; height: 96px; flex: 0 0 96px; margin-right: calc(100% - 96px); margin-bottom: 8px; }
+}
+
+/* four sections across the frame's full inner width, rule line to rule line less the frame's padding
+   (Outcomes, What We Actually Ship, Org Chart Per Client, What a month looks like): their heads, text
+   and tables all start at the frame's inner left */
+.pl { --fin: calc(min(var(--frame-max), 100vw - 2 * var(--gutter)) - 2 * var(--pad)); --fl: calc((100vw - var(--fin)) / 2); }
+.pl .pv-sec.wide { width: var(--fin); margin-left: var(--fl); }
+.pl .pv-sec.wide > .pv-head, .pl .pv-sec.wide > .pv-p, .pl .pv-sec.wide > .pv-h3 { justify-self: start; }
+.pl .pv-sec.wide > .pv-table, .pl .pv-sec.wide > .pv-cols { margin-left: 0; justify-self: stretch; width: 100%; }
+@media (max-width: 720px) { .pl { --fin: calc(100vw - 40px); } }
+
+/* the photo at the top left, above the name (2026-12-08); [Closed] stays level with the photo's top */
+.pl-photo, .pl-photo:nth-child(n) {
+  position: static; translate: none; display: block; order: 0; flex: none;
+  width: 96px; height: 96px; margin: 0 0 20px;
+}
+.pl-card-top { align-items: start; }
+.pl-tag { margin-top: 0; }
+@media (max-width: 720px) { .pl-photo, .pl-photo:nth-child(n) { width: 80px; height: 80px; margin: 0 0 16px; } }
+
+/* founder photos plain, not dithered: black and white, as the writers' (2026-12-08) */
+.pl-photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+
+/* the navbar stays at the very end of the page too (sections.css hides it there on pages without main.lg
+   or .ed, so the footer has the whole screen; /about keeps it, and so does this page) */
+html:has(.pl)[data-page-end] .chrome .s2-header { opacity: 1 !important; pointer-events: auto !important; }
+html:has(.pl)[data-page-end] .chrome .s2-header * { pointer-events: auto !important; }
+html:has(.pl)[data-page-end] .chrome .chrome-veil { opacity: 1 !important; visibility: visible !important; }
+
+/* the frame's squares at every section's top, one on each rule line, as the home page marks its
+   sections: 9px, the header's light grey. Placed by the rails' measured x (--rl, --rr); shown only where
+   the rails are (data-frame), so not on phones */
+.pl-ticks { display: none; position: relative; height: 0; }
+.pl[data-frame] .pl-ticks { display: block; }
+.pl-ticks span { position: absolute; top: 0; width: 9px; height: 9px; background: #e2e2e2; translate: -50% -50%; }
+.pl-ticks span:first-child { left: var(--rl); }
+.pl-ticks span:last-child { left: var(--rr); }
+
+/* square corners on the founder cards (2026-12-08) */
+.pl-card, .pl-card:nth-child(n) { border-radius: 0; }
+@media (max-width: 720px) { .pl-card { border-radius: 0; } }
+
+/* section 2 starts just below the first screen: the hero already fills it, so the first section takes no
+   gap of its own beyond a little air under the fold (2026-12-08) */
+.pl .pv-hero + .pl-ticks + .pv-sec { padding-top: 56px; }
+@media (max-width: 720px) { .pl .pv-hero + .pl-ticks + .pv-sec { padding-top: 40px; } }
+
+/* the wide sections: only the tables (and Outcomes' two columns) take the full width; the head, the
+   text and the totals stay in the centred 512px text column like every other section (2026-12-08) */
+.pl .pv-sec.wide > .pv-head, .pl .pv-sec.wide > .pv-p, .pl .pv-sec.wide > .pv-h3 {
+  justify-self: start; width: var(--text-w); max-width: var(--text-w);
+  margin-left: calc(var(--text-l) - var(--fl));
+}
+
+/* the wide sections' tables narrower and centred on the page's axis, as the text column above them is
+   (2026-12-08): at most 880px, still more room than the text, the same centre line */
+.pl { --tw: min(880px, var(--fin)); }
+.pl .pv-sec.wide > .pv-table, .pl .pv-sec.wide > .pv-cols {
+  justify-self: start; width: var(--tw); max-width: var(--tw);
+  margin-left: calc((var(--fin) - var(--tw)) / 2);
+}
+
+/* the section squares in the middle of the gap between sections, not at its top (2026-12-08): half the
+   section's top padding down (--pt, the padding pocketfm.css gives .pv-sec), plus half the last line's
+   own space below it; after the hero, half the short 56px gap */
+.pl { --pt: clamp(160px, 28vh, 280px); }
+.pl .pv-sec { padding-top: var(--pt); }
+.pl-ticks span { top: calc(var(--pt) / 2 - 11px); }
+.pl .pv-hero + .pl-ticks span { top: 28px; }
+/* measured per gap (useFrameVars sets --tk); the formula stands until it has */
+.pl-ticks span, .pl .pv-hero + .pl-ticks span { top: var(--tk, calc(var(--pt) / 2 - 11px)); }
+
+/* Outcomes stacked (2026-12-08): Quantitative, then Qualitative under it, in the text column with the
+   heading, not two columns side by side */
+.pl .pv-sec.wide > .pv-cols {
+  grid-template-columns: 1fr; gap: 56px 0;
+  width: var(--text-w); max-width: var(--text-w); margin-left: calc(var(--text-l) - var(--fl));
+}
+.pl .pv-sec.wide > .pv-cols .pv-col + .pv-col .pv-h3 { margin-top: 0; }
+
+/* the page white (2026-12-08), was #FAFAFA: the ground, the light backdrop and the band behind the
+   navbar. The cards stay white, held by their hairline border. */
+.pl { --bg: #fff; }
+html:has(.pl), html:has(.pl) body { background: #fff; }
+html:has(.pl) .backdrop-light { background: #fff; }
+html:has(.pl) .frame.lg-veil::before { background: linear-gradient(#fff 64px, rgb(255 255 255 / 0)); }
+.pl-card { border-color: #e6e6e6; }
+
+/* the page #FCFCFC (2026-12-08): the ground, the light backdrop and the band behind the navbar; the
+   cards stay white on it */
+.pl { --bg: #fcfcfc; }
+html:has(.pl), html:has(.pl) body { background: #fcfcfc; }
+html:has(.pl) .backdrop-light { background: #fcfcfc; }
+html:has(.pl) .frame.lg-veil::before { background: linear-gradient(#fcfcfc 64px, rgb(252 252 252 / 0)); }
+
+/* section 2 with its sankey beside it (2026-12-08): across the frame's inner width, the text on the left
+   (heading, the two lines, the paragraph), the chart on the right through all of it; stacked on phones */
+.pl .pv-sec.side {
+  width: var(--fin); margin-left: var(--fl);
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 64px; align-items: start;
+}
+.pl .pv-sec.side > :not(.pl-aside) { grid-column: 1; justify-self: stretch; width: auto; max-width: none; margin-left: 0; }
+.pl .pv-sec.side > .pl-aside { grid-column: 2; grid-row: 1 / span 4; align-self: center; min-width: 0; }
+@media (max-width: 960px) {
+  .pl .pv-sec.side { grid-template-columns: minmax(0, 1fr); }
+  .pl .pv-sec.side > .pl-aside { grid-column: 1; grid-row: auto; margin-top: 32px; }
+}
+
+/* the sankey: hairline nodes, bands $300K in grey and $2M in ink, both translucent so the crossings
+   read; mono caps labels as the tables' heads */
+.pl-sankey svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pl-sankey text { font-family: var(--mono); font-feature-settings: 'ss01', 'ss02'; text-transform: uppercase; }
+.sk-cap { font-size: 10px; letter-spacing: .08em; fill: #9a9a9a; }
+.sk-label { font-size: 11px; letter-spacing: .05em; fill: #4a4a4a; }
+.sk-label.strong { fill: #141414; }
+.sk-node { fill: #d4d4d4; }
+.sk-node.a { fill: #9a9a9a; }
+.sk-node.b { fill: #1f1f1f; }
+.sk-node.inv { fill: #e6e6e6; }
+.sk-node.inv.on { fill: #1f1f1f; }
+.sk-band { opacity: 0; transition: opacity .35s ease; }
+.sk-band.a { fill: #8a8a8a; }
+.sk-band.b { fill: #141414; }
+[data-in] .sk-band.a { opacity: .32; transition: opacity .8s var(--ease-out) var(--d); }
+[data-in] .sk-band.b { opacity: .11; transition: opacity .8s var(--ease-out) var(--d); }
+.sk-brk { fill: none; stroke-width: 1; }
+.sk-brk.a { stroke: #9a9a9a; }
+.sk-brk.b { stroke: #1f1f1f; }
+.sk-key {
+  display: flex; align-items: center; gap: 8px; margin: 18px 0 0;
+  font: 400 10.5px/1.4 var(--mono); font-feature-settings: 'ss01', 'ss02'; letter-spacing: .06em; text-transform: uppercase; color: #6a6a66;
+}
+.sk-key span { width: 18px; height: 8px; }
+.sk-key span.a { background: #b9b9b9; }
+.sk-key span.b { background: #1f1f1f; margin-left: 16px; }
+@media (prefers-reduced-motion: reduce) { .sk-band { transition: none; } .sk-band.a { opacity: .32; } .sk-band.b { opacity: .11; } }
+/* the chart fills its column (the section's start-alignment had shrunk it to ~300px); labels sized for
+   the chart drawn at ~500px */
+.pl .pv-sec.side > .pl-aside { justify-self: stretch; width: 100%; }
+.sk-cap { font-size: 13px; }
+.sk-label { font-size: 14px; }
+
+/* section 2 top down (2026-12-08): the text in the centred text column, the chart under it at the tables'
+   width, centred, as the wide sections */
+.pl .pv-sec.side { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+.pl .pv-sec.side > :not(.pl-aside) {
+  grid-column: 1; justify-self: start; width: var(--text-w); max-width: var(--text-w);
+  margin-left: calc(var(--text-l) - var(--fl));
+}
+.pl .pv-sec.side > .pl-aside {
+  grid-column: 1; grid-row: auto; align-self: start; justify-self: start;
+  width: var(--tw); max-width: var(--tw); margin: 40px 0 0 calc((var(--fin) - var(--tw)) / 2);
+}
+
+/* the sankey plays as a flow: each band sweeps in from its left end (clip), in order; the columns come up
+   as the bands reach them */
+.sk-band { clip-path: inset(0 100% 0 0); transition: none; }
+.sk-band.a { opacity: .32; }
+.sk-band.b { opacity: .11; }
+[data-in] .sk-band { clip-path: inset(0 0 0 0); transition: clip-path .9s cubic-bezier(.45, 0, .2, 1) var(--d); }
+[data-in] .sk-band.a, [data-in] .sk-band.b { transition: clip-path .9s cubic-bezier(.45, 0, .2, 1) var(--d); }
+.sk-node, .pl-sankey text, .sk-brk { opacity: 0; transition: opacity .3s ease; }
+[data-in] .sk-node.src, [data-in] .pl-sankey text.src, [data-in] .sk-cap { opacity: 1; transition: opacity .5s ease .05s; }
+[data-in] .sk-node.inf, [data-in] .pl-sankey text.inf { opacity: 1; transition: opacity .5s ease .9s; }
+[data-in] .sk-node.inv { opacity: 1; transition: opacity .5s ease 1.75s; }
+[data-in] .sk-late { opacity: 1; transition: opacity .6s ease 2.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .sk-band, [data-in] .sk-band { clip-path: none; transition: none; }
+  .sk-node, .pl-sankey text, .sk-brk { opacity: 1; transition: none; }
+}
+
+/* the two sankeys, one per budget, stacked; one ink, pale for what isn't paid for or reached */
+.pl-sankey { display: grid; gap: 36px; }
+.sk-track { margin: 0; }
+.sk-band { fill: #141414; opacity: .1; }
+.sk-node.src { fill: #1f1f1f; }
+.sk-node.inf { fill: #e3e3e3; }
+.sk-node.inf.on { fill: #1f1f1f; }
+.sk-node.inv { fill: #e3e3e3; }
+.sk-node.inv.on { fill: #1f1f1f; }
+.sk-brk { stroke: #1f1f1f; }
+.sk-key { display: none; }
+/* the labels' reveal keyed to the chart's own data-in (it is on .pl-sankey, not above it) */
+.pl-sankey[data-in] text.src, .pl-sankey[data-in] .sk-cap { opacity: 1; transition: opacity .5s ease .05s; }
+.pl-sankey[data-in] text.inf { opacity: 1; transition: opacity .5s ease .9s; }
+@media (max-width: 720px) { .sk-cap { font-size: 22px; } .sk-label { font-size: 24px; } .pl-sankey { gap: 28px; } }
+
+/* the single sankey (2026-12-08): $300K grey, $2M ink, both translucent so crossings read; pale for the
+   unused slots and the tenth nobody reaches */
+.pl-sankey { display: block; }
+.sk-band.a { fill: #8a8a8a; opacity: .34; }
+.sk-band.b { fill: #141414; opacity: .1; }
+.sk-node.src.a, .sk-node.inf.a { fill: #9a9a9a; }
+.sk-node.src.b, .sk-node.inf.b { fill: #1f1f1f; }
+.sk-node.inf.off { fill: #e6e6e6; }
+.sk-node.inv { fill: #e6e6e6; }
+.sk-node.inv.on { fill: #1f1f1f; }
+.sk-brk.a { stroke: #9a9a9a; }
+.sk-brk.b { stroke: #1f1f1f; }
+.pl-sankey text.dim { fill: #b0b0b0; }
+.sk-key { display: flex; }
+/* $300K hatched (bands, its bar and its slots, and the key), $2M solid ink */
+.sk-band.a { fill: url(#sk-hatch); opacity: .55; }
+.sk-node.src.a, .sk-node.inf.a { fill: url(#sk-hatch); stroke: #5a5a5a; stroke-width: 1; }
+.sk-key span.a { background: repeating-linear-gradient(45deg, #5a5a5a 0 1.2px, #fcfcfc 1.2px 3.5px); outline: 1px solid #5a5a5a; outline-offset: -1px; }
+/* phones: the chart kept at a readable width, scrolled sideways in its own frame (shrunk to the screen its
+   captions collided); labels back to their size */
+@media (max-width: 720px) {
+  .pl-sankey { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .pl-sankey::-webkit-scrollbar { display: none; }
+  .pl-sankey svg { min-width: 640px; }
+  .sk-cap { font-size: 13px; }
+  .sk-label { font-size: 14px; }
+}
+/* thin bars: the hatched $300K nodes keep a hairline edge */
+.sk-node.src.a, .sk-node.inf.a { stroke-width: .8; }
+.sk-node.src.a, .sk-node.inf.a { fill: #5a5a5a; stroke: none; } /* at 2 units the hatch would not read: solid grey */
+
+/* the key centred under the chart, as the chart is on the page's axis */
+.sk-key { justify-content: center; }
+
+/* the sankey in shades (2026-12-08): $2M in the site's blue (#2f6bff, as the line language's accent), deep
+   navy at the budget and lighter toward the list, its bands shading along their run; $300K a warm grey
+   hatch, the baseline; the list by group: navy where both budgets reach, blue where only $2M does, pale
+   where none does */
+.sk-band.b.lft { fill: url(#skg-l); opacity: 1; }
+.sk-band.b.rgt { fill: url(#skg-r); opacity: 1; }
+.sk-band.a { fill: url(#sk-hatch); opacity: .6; }
+.sk-node.src.b { fill: #17306e; }
+.sk-node.inf.b { fill: #2f6bff; }
+.sk-node.src.a, .sk-node.inf.a { fill: #857d75; stroke: none; }
+.sk-node.inv { fill: #ececec; }
+.sk-node.inv.on.both { fill: #17306e; }
+.sk-node.inv.on.only { fill: #2f6bff; }
+.sk-brk.a { stroke: #a39b93; }
+.sk-brk.b { stroke: #2f6bff; }
+.pl-sankey text.strong { fill: #2f6bff; }
+.sk-key span.a { background: repeating-linear-gradient(45deg, #857d75 0 1.2px, #fcfcfc 1.2px 3.5px); outline-color: #857d75; }
+.sk-key span.b { background: linear-gradient(90deg, #17306e, #2f6bff); }
+
+/* the sankey in black and white shades only (2026-12-08), the same structure: $2M from near black at the
+   budget to grey at the list, $300K a light grey hatch; the list black where both reach, mid grey where only
+   $2M does, pale where none does */
+.sk-node.src.b { fill: #0d0d0d; }
+.sk-node.inf.b { fill: #3a3a3a; }
+.sk-node.src.a, .sk-node.inf.a { fill: #9a9a9a; }
+.sk-node.inv { fill: #ececec; }
+.sk-node.inv.on.both { fill: #0d0d0d; }
+.sk-node.inv.on.only { fill: #6a6a6a; }
+.sk-brk.a { stroke: #a8a8a8; }
+.sk-brk.b { stroke: #0d0d0d; }
+.pl-sankey text.strong { fill: #0d0d0d; }
+.sk-key span.a { background: repeating-linear-gradient(45deg, #8a8a8a 0 1.2px, #fcfcfc 1.2px 3.5px); outline-color: #8a8a8a; }
+.sk-key span.b { background: linear-gradient(90deg, #0d0d0d, #7a7a7a); }
+.sk-band.a { opacity: .45; }
+.sk-key span.b { background: linear-gradient(90deg, #bdbdbd, #0d0d0d); }
+
+/* every chart label 12px on screen (--fs, set by Sankey for the width it is drawn at) */
+.pl-sankey svg text, .pl-sankey svg .sk-cap, .pl-sankey svg .sk-label { font-size: var(--fs, 12px); }
+.sk-key { font-size: 12px; }
