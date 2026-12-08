@@ -65,6 +65,33 @@ export const CLIPS: Clip[] = [
   ['playerzero-grey', 'PlayerZero: the grey table', '4 / 3'],
 ];
 
+/* /exp/cd-5, cd-6, cd-7 and cd-8's gallery (2026-12-08): CLIPS with the near-duplicates (the same set twice or
+   three times: PlayerZero's table, Fish Audio's room, Matic's warehouse; and matic-zoom, a product shot)
+   replaced by our own work behind the scenes (the user's recordings, bts-boards):
+   Blender, the edit in DaVinci, the moodboard, the sketches. Their tiles are the recordings' own shape,
+   so the screens aren't cropped. The order mixes ours through (2026-12-08, the user: not kept to
+   the end): with columns() filling the shortest column, on desktop two of ours in each column, never
+   one above another, none at a column's foot; a launch's clip first and last. */
+export const CLIPS_BTS: Clip[] = [
+  ['wispr-bts', 'Wispr Flow: the crew at the Porsche', '4 / 3'],
+  ['pocketfm-pitch', 'Pocket FM: Rick in the board room', '4 / 5'],
+  ['idlabs-edit-cut', 'ID Labs: cutting the film in DaVinci Resolve', '16 / 9'],
+  ['fishaudio-set', 'Fish Audio: the set', '16 / 9'],
+  ['playerzero-red', 'PlayerZero: table tennis', '4 / 3'],
+  ['lovable-200m', 'Lovable: we have raised $200M', '16 / 9'],
+  ['idlabs-sketch', 'ID Labs: sketching the shots', '1 / 1'],
+  ['idlabs-blender-scene', 'ID Labs: the scene in Blender', '16 / 9'],
+  ['idlabs-moodboard', 'ID Labs: the moodboard', '4 / 3'],
+  ['akai-bts', 'Akai: the founder on set with the crew', '4 / 3'],
+  ['matic-bts', 'Matic: the documentary shoot', '16 / 9'],
+  ['matic-studio', 'Matic: the studio, nine years of prototypes', '1 / 1'],
+  ['idlabs-edit-grade', 'ID Labs: the edit, PlayerZero on the timeline', '16 / 9'],
+  ['idlabs-blender-blockout', 'ID Labs: blocking out the set in Blender', '16 / 9'],
+  ['matic-lab', 'Matic: the robot arm in the lab', '1 / 1'],
+  ['pocketfm-phone', 'Pocket FM: Rick on the phone', '1 / 1'],
+  ['wispr-opening', 'Wispr Flow: the Porsche', '16 / 9'],
+];
+
 /* Words split for the text animations (cd.css, [data-reveal]): each word in a clip box (cd-w) holding
    the part that moves (cd-wi), numbered from `from` so a block's words follow one another. */
 export function Words({ text, from = 0 }: { text: string; from?: number }) {

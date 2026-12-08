@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
-import { CLIENTS, CLIPS, d0 } from '../cd/CdPage';
+import { CLIENTS, CLIPS, CLIPS_BTS, d0 } from '../cd/CdPage';
 import CdClients from '../cd/CdClients';
 import CdReveal from '../cd/CdReveal';
 import Cd3Scene from './Cd3Scene';
@@ -169,7 +169,7 @@ export default function Cd3Page({ script = true, noteApart = false, names = 'cen
         <div className="cd3-span cd3-gallery">
           <Cd3Gallery
             fixed={noteApart ? 'grid' : undefined}
-            clips={CLIPS}
+            clips={noteApart ? CLIPS_BTS : CLIPS}
             head={
               <p className="cd3-lead" data-reveal="" style={d0(0, 22)} data-p="0.8 0.3">
                 {/* the breaks (.cd3-br) are for the centred settings: the lines as /exp/cd-2's */}
