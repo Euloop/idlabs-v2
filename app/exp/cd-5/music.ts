@@ -5,7 +5,14 @@
 
 // ambient: no tune to follow, a film's atmosphere under the page (2026-12-04, the user liked the warm
 // drone and asked for more of them, to feel like a film)
-export type Track = { key: string; title: string; by: string; id: number; feel: string; ambient?: boolean };
+/* loop: [loopStart, loopEnd] in s, played as one seamless loop (no fade, no gap); local: the file sits in
+   public/assets/cd5/local/, git-ignored, never shipped (not licensed); src: where it came from. A local
+   track's entry is kept out of the repo too (2026-12-08): public/assets/cd5/local/TRACKS.txt has it, to
+   paste back in on this machine. */
+export type Track = {
+  key: string; title: string; by: string; id: number; feel: string; ambient?: boolean;
+  loop?: [number, number]; local?: boolean; src?: string;
+};
 
 export const TRACKS: Track[] = [
   { key: 'drone', title: 'Warm Ambient Drone', by: 'indigo.cloud', id: 255169, feel: 'a warm pad, no tune (the one liked)', ambient: true },
@@ -71,6 +78,9 @@ export const SOUNDS: Record<'loader' | 'bed' | 'glitch', Sound[]> = {
     { key: 'old', name: 'CRT power click into static (before)', file: '/assets/cd5/tv-on.mp3' },
   ],
   bed: [
+    // 2026-12-05, the user: the steady hiss liked, the crackles in it too much. bed-blue with its bursts
+    // held down to the hiss's own level, bin by bin (rc/SOURCES.txt); the default since
+    { key: 'blue-smooth', name: 'Quieter hiss, blue screen, crackles held down', file: rc('bed-blue-smooth'), rc: true },
     { key: 'blue', name: 'Quieter hiss, blue screen', file: rc('bed-blue'), rc: true },
     { key: 'play', name: 'Tape hiss, PLAY screen', file: rc('bed-play'), rc: true },
     { key: 'bars', name: 'Tape hiss, colour bars', file: rc('bed-bars'), rc: true },

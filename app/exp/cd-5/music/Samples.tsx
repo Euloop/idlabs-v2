@@ -49,7 +49,7 @@ export default function Samples() {
                 <li key={id} className="xi-row tm-row">
                   <button type="button" className="tm-play" aria-pressed={on === id} onClick={() => play(id, x.file, part === 'bed')}>
                     <span className="xi-name">{x.name}</span>
-                    <span className="tm-feel">{x.rc ? 'RC-TV video, non-commercial' : 'CC0'}{i === 0 ? ' · on cd-5 now' : ''}</span>
+                    <span className="tm-feel">{x.rc ? 'RC-TV video, non-commercial' : x.file.includes('/local/') ? 'local only' : 'CC0'}{i === 0 ? ' · on cd-5 now' : ''}</span>
                   </button>
                   <span className="xi-kind tm-side">
                     <span className="tm-state">{on === id ? 'Stop' : 'Play'}</span>

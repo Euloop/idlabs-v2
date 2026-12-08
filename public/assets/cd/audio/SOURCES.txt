@@ -1,0 +1,21 @@
+The gallery clips' own sound (2026-12-05), for /exp/cd-5 (Cd5Sound): each cut from the launch film the
+clip was cut from (the post linked on /launches), at the clip's moment, found by matching frames (25fps,
+scores 0.99-1.00), the clip's length exactly; mono 16kHz WAV (looped with its video, sample-exact),
+levelled to -22 dBFS RMS, 15ms fades at the ends. matic-zoom: not found in either Matic film, no sound.
+
+akai-bts            Akai launch        x.com/Bouazizalex/status/2102127902510944722   0.00s
+fishaudio-set       Fish Audio seed    x.com/FishAudio/status/2082152596739862853     0.00s
+fishaudio-rig       Fish Audio seed                                                   137.52s
+fishaudio-set-wide  Fish Audio seed                                                   29.48s
+matic-bts           Matic documentary  x.com/mehul/status/2089784603737575470         6.00s
+matic-lab           Matic documentary                                                 149.68s
+matic-spill         Matic documentary                                                 123.96s
+matic-studio        Matic launch       x.com/maticrobots/status/2087962897267990915   0.00s
+playerzero-red      PlayerZero launch  x.com/akoratana/status/2036111467016319074     20.96s
+playerzero-rally    PlayerZero launch                                                 2.16s
+playerzero-grey     PlayerZero launch                                                 29.32s
+pocketfm-pitch      Pocket FM launch   x.com/RohanNayak2/status/2101019876269973593   14.00s
+pocketfm-phone      Pocket FM launch                                                  0.00s
+wispr-opening       Wispr Flow feature x.com/tankots/status/2025981424470479008       0.00s
+wispr-bts           Wispr Flow feature                                                137.00s
+lovable-200m        Lovable            x.com/antonosika/status/1948017850809270314    0.00s

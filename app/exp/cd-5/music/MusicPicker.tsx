@@ -94,6 +94,8 @@ export default function MusicPicker() {
       }
       const s = au.ctx.createBufferSource();
       s.buffer = buf;
+      const lp = TRACKS.find((t) => t.key === key)?.loop;
+      if (lp) { s.loop = true; s.loopStart = lp[0]; s.loopEnd = lp[1]; }
       s.connect(au.clean); s.connect(au.spk.input);
       au.spk.wobble(s);
       const t0 = au.ctx.currentTime + 0.05;
@@ -121,13 +123,13 @@ export default function MusicPicker() {
         <p className="xi-sub">The sounds and music options for /exp/cd-5.</p>
       </header>
       <Samples />
-      {[
-        ['Ambient, like a film', true],
-        ['Music', false],
-      ].map(([head, amb]) => (
+      {([
+        ['Ambient, like a film', 'amb'],
+        ['Music', 'music'],
+      ] as const).map(([head, kind]) => (
         <div key={String(head)}>
           <div className="xi-group tm-music-head">
-            <h2 className="xi-group-title">{head} (off on cd-5 unless picked), CC0 from Freesound</h2>
+            <h2 className="xi-group-title">{head} (off on cd-5 unless picked)</h2>
           </div>
           <div className="xi-group tm-controls">
             {sw(tv, setTv, 'Through the TV')}
@@ -136,7 +138,7 @@ export default function MusicPicker() {
           </div>
           <div className="xi-group">
             <ul className="xi-list">
-              {TRACKS.filter((t) => !!t.ambient === amb).map((t) => {
+              {TRACKS.filter((t) => (t.ambient ? 'amb' : 'music') === kind).map((t) => {
                 const on = playing === t.key;
                 return (
                   <li key={t.key} className="xi-row tm-row">
@@ -149,7 +151,7 @@ export default function MusicPicker() {
                         {loading === t.key ? 'Loading' : on ? `${mmss(time)} / ${mmss(src.current?.dur ?? 0)} · Stop` : 'Play'}
                       </span>
                       <a className="tm-link" href={`/exp/cd-5?music=${t.key}${tv ? '' : '&clean'}`}>On cd-5{tv ? '' : ', clean'}</a>
-                      <a className="tm-link" href={`https://freesound.org/s/${t.id}/`} target="_blank" rel="noreferrer">{t.by}</a>
+                      <a className="tm-link" href={t.src ?? `https://freesound.org/s/${t.id}/`} target="_blank" rel="noreferrer">{t.by}</a>
                     </span>
                   </li>
                 );

@@ -8,6 +8,8 @@ start.wav            0.65-2.40s  the VCR's PLAY motor and clunk into tape hiss, 
 bed-bars.wav         12-19s      tape hiss under the colour bars; looped (last 1s crossfaded), -30 dBFS RMS
 bed-play.wav         1.6-6.1s    hiss under the black PLAY screen; looped
 bed-blue.wav         21-31s      the quieter hiss under the blue screen; looped
+bed-blue-smooth.wav  (bed-blue)  its crackle bursts held to the hiss's running median (STFT, per bin, 1.2s window,
+                                 loop-aware), +2.4dB back so the steady hiss sits where it was (2026-12-05)
 glitch-burst.wav     46.55-47.85 the loud white static burst (the switch's default)
 glitch-burst-2.wav   48.6-50.0   the second burst
 glitch-torn.wav      31.3-32.55  the orange tear

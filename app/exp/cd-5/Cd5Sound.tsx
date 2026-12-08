@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { soundFile, speaker, trackByKey, trackUrl } from './music';
+import { SOUNDS, soundFile, speaker, trackByKey, trackUrl } from './music';
 import { hiss } from './hiss';
 
 /* The set's sound (2026-12-03, the user: sound in the switching on, then something like a film reel;
@@ -33,15 +33,16 @@ import { hiss } from './hiss';
 
 const KEY = 'cd5-sound';
 const VOLUME = 0.9;
-const LEVEL = { on: 0.6, bed: 0.8, blip: 0.4, hover: 0.4, music: 0.25, glitch: 0.9 };
-const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', bed: '/assets/cd5/tv-bed.wav', glitch: '/assets/cd5/tv-glitch.mp3', music: '' };
+const LEVEL = { on: 0.6, bed: 0.8, blip: 0.4, hover: 0.4, music: 0.13, glitch: 0.9, chan: 0.7, clip: 0.55 };
+const FILES = { on: '/assets/cd5/tv-on.mp3', blips: '/assets/cd5/tv-blips.wav', bed: '/assets/cd5/tv-bed.wav', glitch: '/assets/cd5/tv-glitch.mp3', music: '', chan: '' };
 const MUSIC_GAP = 4; // s of static alone between the track's plays
 const BLIPS = 8, SLOT = 0.4; // tv-blips.wav
 // each blip's silence before it starts, s: skipped, so a blip sounds the moment it is played
 const LEAD = [0.054, 0.009, 0.009, 0.009, 0.009, 0.009, 0.004, 0.009];
 const SECTIONS = '.cd3 section'; // cd-3's sections
 
-export default function Cd5Sound() {
+// channel={false}: no channel change into the gallery (/exp/cd-8, where the set switches off for it instead)
+export default function Cd5Sound({ channel = true }: { channel?: boolean } = {}) {
   const [on, setOn] = useState(false); // shown: wanted and playing
   const api = useRef<{ toggle: () => void } | null>(null);
 
@@ -59,9 +60,13 @@ export default function Cd5Sound() {
     master.gain.value = want ? VOLUME : 0;
     master.connect(ctx.destination);
 
-    // no music unless asked for (2026-12-04)
+    // the music: none for the time being (2026-12-08, the user); ?music=<key> to hear one (music.ts)
     const pick = new URLSearchParams(location.search).get('music') ?? '';
     const q = new URLSearchParams(location.search);
+    /* the channel changed as the gallery comes in and goes (2026-12-05, the user: the gallery's tracks
+       all bad; a VHS glitch like changing channels, then the clips' own sound): one of the set's
+       glitches (music.ts SOUNDS.glitch), tracking noise unless ?chan= */
+    const chan = SOUNDS.glitch.find((x) => x.key === q.get('chan')) ?? SOUNDS.glitch.find((x) => x.key === 'tracking')!;
     // the set's sounds (music.ts SOUNDS): RC-TV's by default since 2026-12-04, the old ones by ?loader=old …
     const files = {
       ...FILES,
@@ -69,6 +74,7 @@ export default function Cd5Sound() {
       bed: soundFile('bed', q.get('bed')),
       glitch: soundFile('glitch', q.get('glitch')),
       music: trackByKey(pick) ? trackUrl(pick) : '',
+      chan: chan.file,
     };
     const tvOff = () => 'tvOff' in root.dataset;
 
@@ -128,20 +134,36 @@ export default function Cd5Sound() {
     const mg = ctx.createGain(); mg.gain.value = LEVEL.music;
     mg.connect(set);
     const spk = speaker(ctx, mg);
+    // &clean: as it is, not through the set's speaker (a film's ambience wants its whole range)
+    const clean = q.has('clean');
+    // the page's music and the gallery's, each on its own bus, so one can hand over to the other
+    const mainBus = ctx.createGain(), galBus = ctx.createGain();
+    galBus.gain.value = 0;
+    mainBus.connect(clean ? mg : spk.input);
+    // the gallery's (the clips' own sound, to come) through the set's speaker too
+    galBus.connect(clean ? mg : spk.input);
     let musicing = false;
     const music = (at: number) => {
       if (!buf.music || !alive) return;
       const s = ctx.createBufferSource(), g = ctx.createGain();
       s.buffer = buf.music;
-      // &clean: as it is, not through the set's speaker (a film's ambience wants its whole range)
-      const clean = q.has('clean');
       if (!clean) spk.wobble(s);
+      // a track with loop points (music.ts): one seamless loop, faded in once, never out, no gap
+      const lp = trackByKey(pick)?.loop;
+      if (lp) {
+        s.loop = true; s.loopStart = lp[0]; s.loopEnd = lp[1];
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(1, at + 2.5);
+        s.connect(g); g.connect(mainBus);
+        s.start(at);
+        return;
+      }
       const end = at + buf.music.duration;
       g.gain.setValueAtTime(0.0001, at);
       g.gain.exponentialRampToValueAtTime(1, at + 2.5);
       g.gain.setValueAtTime(1, end - 2);
       g.gain.linearRampToValueAtTime(0, end);
-      s.connect(g); g.connect(clean ? mg : spk.input);
+      s.connect(g); g.connect(mainBus);
       s.start(at);
       s.onended = () => { spk.unwobble(s); music(Math.max(ctx.currentTime, end) + MUSIC_GAP); };
     };
@@ -173,8 +195,110 @@ export default function Cd5Sound() {
         avg = avg ? avg + (rms - avg) * 0.02 : rms;
         return rms / (avg * 0.85); // the average sits a little over the usual, lifted by the crackles
       };
-      if (!musicing) { musicing = true; music(t + 1.2); }
+      if (!musicing) { musicing = true; music(t + 1.2); if (here) toGallery(true); }
     };
+
+    /* the gallery's screen (Cd3Stage: .cd3-work[data-here] as its claim comes in): the channel changed,
+       the page's music cut under the glitch; scrolled back up, changed back, the music in again */
+    const ramp = (p: AudioParam, to: number, t: number, len: number) => {
+      p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(to, t + len);
+    };
+    let inGallery = false;
+
+    /* the clips' own sound (2026-12-05, the user: the videos' audio, low, the 3-4 on screen): each
+       gallery clip's sound cut from its launch film at the clip's moment (public/assets/cd/audio,
+       SOURCES.txt there), fetched on the first visit to the gallery; the most-seen four on screen heard,
+       each kept with its video's own time, through the set's speaker; heard only while the gallery is */
+    const MAX_CLIPS = 4;
+    type Voice = { v: HTMLVideoElement; buf?: AudioBuffer; src?: AudioBufferSourceNode; g: GainNode; t0: number };
+    const voices = new Map<string, Voice>();
+    let clipTimer = 0;
+    const slugOf = (v: HTMLVideoElement) => v.getAttribute('src')?.match(/\/assets\/cd\/([\w-]+)\.mp4/)?.[1];
+    const fetchClips = () => {
+      document.querySelectorAll<HTMLVideoElement>('.cd3-work video').forEach((v) => {
+        const slug = slugOf(v);
+        if (!slug || voices.has(slug)) return;
+        const g = ctx.createGain(); g.gain.value = 0; g.connect(galBus);
+        const voice: Voice = { v, g, t0: 0 };
+        voices.set(slug, voice);
+        fetch(`/assets/cd/audio/${slug}.wav`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+          .then((a) => ctx.decodeAudioData(a)).then((b) => { voice.buf = b; }).catch(() => {});
+      });
+    };
+    // (re)started at the video's own time
+    const sync = (x: Voice) => {
+      if (!x.buf) return;
+      try { x.src?.stop(); } catch {}
+      const s = ctx.createBufferSource();
+      s.buffer = x.buf; s.loop = true;
+      if (!clean) spk.wobble(s);
+      s.onended = () => spk.unwobble(s);
+      s.connect(x.g);
+      const at = ctx.currentTime + 0.01;
+      const off = (x.v.currentTime + 0.01) % x.buf.duration;
+      s.start(at, off);
+      x.src = s; x.t0 = at - off;
+    };
+    const seen = (el: Element) => {
+      const r = el.getBoundingClientRect(), H = window.innerHeight, W = window.innerWidth;
+      const w = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
+      return r.width && r.height ? (w * h) / (r.width * r.height) : 0;
+    };
+    const tickClips = () => {
+      const t = ctx.currentTime;
+      const on = [...voices.entries()]
+        .map(([k, x]) => ({ k, x, f: x.buf && !x.v.paused ? seen(x.v) : 0 }))
+        .filter((c) => c.f > 0.45)
+        .sort((a, b) => b.f - a.f).slice(0, MAX_CLIPS);
+      const level = LEVEL.clip / Math.sqrt(Math.max(1, on.length));
+      for (const [k, x] of voices) {
+        const hear = on.some((c) => c.k === k);
+        if (hear) {
+          if (!x.src) sync(x);
+          else {
+            // drifted from its video (a pause off screen, a stall): back in step
+            const d = x.buf!.duration, at = (t - x.t0) % d;
+            let drift = Math.abs(at - x.v.currentTime); drift = Math.min(drift, d - drift);
+            if (drift > 0.12) sync(x);
+          }
+        }
+        x.g.gain.setTargetAtTime(hear ? level : 0, t, hear ? 0.25 : 0.15);
+        if (!hear && x.src && x.g.gain.value < 0.002) { try { x.src.stop(); } catch {} x.src = undefined; }
+      }
+    };
+    const clipsOn = (on: boolean) => {
+      window.clearInterval(clipTimer);
+      if (on) { fetchClips(); tickClips(); clipTimer = window.setInterval(tickClips, 250); }
+      else window.setTimeout(() => { if (!inGallery) for (const x of voices.values()) { try { x.src?.stop(); } catch {} x.src = undefined; x.g.gain.value = 0; } }, 600);
+    };
+
+    const toGallery = (into: boolean) => {
+      if (!musicing || !alive || into === inGallery) return;
+      inGallery = into;
+      const t = ctx.currentTime + 0.02;
+      const len = buf.chan?.duration ?? 0.6;
+      if (buf.chan && live() && !tvOff()) {
+        const c = ctx.createBufferSource(), cg = ctx.createGain();
+        c.buffer = buf.chan; cg.gain.value = LEVEL.chan;
+        c.connect(cg); cg.connect(master);
+        c.start(t);
+      }
+      // the old channel gone at once under the glitch, the new one in as it clears
+      const [out, inn] = into ? [mainBus, galBus] : [galBus, mainBus];
+      ramp(out.gain, 0, t, 0.08);
+      ramp(inn.gain, 0, t + 0.08, 0.01);
+      ramp(inn.gain, 1, t + len * 0.7, 0.35);
+      clipsOn(into);
+    };
+    const work = document.querySelector('.cd3-work');
+    let here = !!work?.hasAttribute('data-here');
+    const wo = new MutationObserver(() => {
+      const now = !!work?.hasAttribute('data-here');
+      if (now === here) return;
+      here = now; toGallery(now);
+    });
+    if (work && channel) wo.observe(work, { attributes: true, attributeFilter: ['data-here'] });
+
 
     /* the glitch of the set switched off or on (Cd5Switch): the recorded glitch; the set's sound out
        under it, or back after it */
@@ -314,6 +438,8 @@ export default function Cd5Sound() {
       document.removeEventListener('pointerover', hover);
       mo.disconnect();
       ro.disconnect();
+      wo.disconnect();
+      window.clearInterval(clipTimer);
       window.removeEventListener('cd3-move', sectionBlip);
       window.removeEventListener('cd5-switch', glitch);
       window.removeEventListener('cd5-up-at', onUpAt);

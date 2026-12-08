@@ -31,28 +31,42 @@ function flare(c: HTMLCanvasElement, kind: 'star' | 'streak') {
   const img = ctx.createImageData(W, H);
   const d = img.data;
   const cx = W / 2, cy = H / 2;
-  for (let y = 0; y < H; y++) {
+  /* symmetric both ways: one quarter worked out and mirrored into the other three, and what depends on
+     the column alone worked out once a column (2026-12-08: the two flares took ~350ms at load) */
+  const QW = Math.ceil(W / 2), QH = Math.ceil(H / 2);
+  const cols = Array.from({ length: QW }, (_, x) => {
+    const dx = Math.abs(x + 0.5 - cx), u = dx / (W * 0.5); // u: 0 at the centre … 1 at the window's side
+    return {
+      dx,
+      t: (0.7 + 2.6 * Math.exp(-u * 7)) * k, // the core's half-thickness, in px
+      a: 2.2 * Math.exp(-u * 3.4),
+      b: 0.5 * Math.exp(-u * 2.6),
+      c: (5 + 16 * Math.exp(-u * 5)) * k,
+      e: Math.exp(-2.4 * (dx / (W * 0.42))),
+    };
+  });
+  for (let y = 0; y < QH; y++) {
     const dy = Math.abs(y + 0.5 - cy);
-    for (let x = 0; x < W; x++) {
-      const dx = Math.abs(x + 0.5 - cx);
+    const ey = Math.exp(-2.4 * (dy / (H * 0.3)));
+    for (let x = 0; x < QW; x++) {
+      const col = cols[x];
       let warm = 0, cool = 0; // light near white, and the cooler light further out
       if (kind === 'star') {
-        const r = Math.hypot(dx, dy) / k;
+        const r = Math.hypot(col.dx, dy) / k;
         warm = 4 * Math.exp(-((r / 3.2) ** 2)) + 0.9 * Math.exp(-r / 7);
         cool = 0.35 / (1 + (r / 22) ** 2) ** 1.4;
       } else {
-        const u = dx / (W * 0.5); // 0 at the centre … 1 at the window's side
-        const t = (0.7 + 2.6 * Math.exp(-u * 7)) * k; // the core's half-thickness, in px
-        warm = 2.2 * Math.exp(-u * 3.4) * Math.exp(-((dy / t) ** 2));
-        cool = 0.5 * Math.exp(-u * 2.6) * Math.exp(-dy / ((5 + 16 * Math.exp(-u * 5)) * k))
-          + 0.17 * Math.exp(-2.4 * (dx / (W * 0.42) + dy / (H * 0.3)));
+        warm = col.a * Math.exp(-((dy / col.t) ** 2));
+        cool = col.b * Math.exp(-dy / col.c) + 0.17 * col.e * ey;
       }
-      const i = (y * W + x) * 4;
       // the film curve per channel; the cool light a touch blue
-      d[i] = 255 * (1 - Math.exp(-(warm + cool * 0.86)));
-      d[i + 1] = 255 * (1 - Math.exp(-(warm + cool * 0.93)));
-      d[i + 2] = 255 * (1 - Math.exp(-(warm + cool * 1.08)));
-      d[i + 3] = 255;
+      const R = 255 * (1 - Math.exp(-(warm + cool * 0.86)));
+      const G = 255 * (1 - Math.exp(-(warm + cool * 0.93)));
+      const B = 255 * (1 - Math.exp(-(warm + cool * 1.08)));
+      const y2 = H - 1 - y, x2 = W - 1 - x;
+      for (const i of [(y * W + x) * 4, (y * W + x2) * 4, (y2 * W + x) * 4, (y2 * W + x2) * 4]) {
+        d[i] = R; d[i + 1] = G; d[i + 2] = B; d[i + 3] = 255;
+      }
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -75,21 +89,26 @@ const K0 = 0.11;
 let K = K0;
 /* The map at the window's full size. An 8-bit map steps the shift in jumps of scale / 255 px, about a
    quarter of a pixel at this strength, which the tube's softness (the blur after) hides. */
+const MAP_RES = 4;
 function barrel(W: number, H: number) {
   // the largest shift, either way: u (1 − u²) is largest at u = 1/√3; and room for the tear
   const scale = 2 * Math.ceil((K * 0.385) * Math.max(W, H) / 2 + 4);
+  /* at a quarter of the window's size, stretched over it by the filter (feImage, preserveAspectRatio
+     none): the map is a smooth curve, so nothing is lost, and it is 16 times less work and a far smaller
+     image (2026-12-08: at full size it took ~240ms at load and a 600KB PNG) */
+  const MW = Math.ceil(W / MAP_RES), MH = Math.ceil(H / MAP_RES);
   const c1 = document.createElement('canvas');
-  c1.width = W; c1.height = H;
+  c1.width = MW; c1.height = MH;
   const x1 = c1.getContext('2d')!;
-  const m1 = x1.createImageData(W, H);
+  const m1 = x1.createImageData(MW, MH);
   const q = (d: number) => Math.max(0, Math.min(255, Math.round(255 * (0.5 + d / scale))));
-  for (let y = 0; y < H; y++) {
-    const v = ((y + 0.5) / H) * 2 - 1;
-    for (let x = 0; x < W; x++) {
-      const u = ((x + 0.5) / W) * 2 - 1;
+  for (let y = 0; y < MH; y++) {
+    const v = ((y + 0.5) / MH) * 2 - 1;
+    for (let x = 0; x < MW; x++) {
+      const u = ((x + 0.5) / MW) * 2 - 1;
       const f = -K * (1 - u * u) * (1 - v * v); // how far toward the middle to take it from
       const dx = u * f * (W / 2), dy = v * f * (H / 2); // in window px
-      const i = (y * W + x) * 4;
+      const i = (y * MW + x) * 4;
       const rx = q(dx), ry = q(dy);
       m1.data[i] = rx; m1.data[i + 1] = ry; m1.data[i + 2] = 128; m1.data[i + 3] = 255;
     }
@@ -189,7 +208,17 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       px = new Uint32Array(gImg.data.buffer);
     };
     size();
-    window.addEventListener('resize', size);
+    // a new map only once the window has settled at a new size (2026-12-08: the scrollbar coming in
+    // at load fired a resize, and the whole map was made again mid-load)
+    let sized = `${window.innerWidth}x${window.innerHeight}`, rt = 0;
+    const resized = () => {
+      window.clearTimeout(rt);
+      rt = window.setTimeout(() => {
+        const now = `${window.innerWidth}x${window.innerHeight}`;
+        if (now !== sized) { sized = now; size(); }
+      }, 150);
+    };
+    window.addEventListener('resize', resized);
     const b = band.current!.getContext('2d')!;
     const bW = band.current!.width, bH = band.current!.height;
     const bImg = b.createImageData(bW, bH);
@@ -230,7 +259,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
       if (tube) drawGrain();
       drawBand(0);
       return () => {
-        window.removeEventListener('resize', size);
+        window.removeEventListener('resize', resized); window.clearTimeout(rt);
         delete root.dataset.tv;
         delete root.dataset.tvStill;
       };
@@ -297,7 +326,7 @@ export default function Cd5Tv({ tube = true, roll: rolling = true, glitch = fals
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', size);
+      window.removeEventListener('resize', resized); window.clearTimeout(rt);
       delete root.dataset.tv;
     };
   }, [tube, rolling, glitch]);

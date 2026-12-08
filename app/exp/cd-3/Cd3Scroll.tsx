@@ -19,16 +19,23 @@ export default function Cd3Scroll() {
     let raf = 0;
     const prog = (top: number, h: number, [a, b]: [number, number]) =>
       Math.min(1, Math.max(0, (top - a * h) / (b * h - a * h)));
+    /* every top read first, then every write, and a value written only when it changed (2026-12-08, the
+       user: cd-5 lagging): read after write made the browser lay the whole page out again for each
+       element, ~260ms a frame on cd-5 */
+    // against the inline style itself (Cd3Stage removes some of these): reading it costs no layout
+    const set = (el: HTMLElement, k: '--p' | '--r', v: string) => {
+      if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v);
+    };
     const tick = () => {
       raf = 0;
       const h = window.innerHeight;
       const staged = document.documentElement.classList.contains('cd3-staged');
-      for (const { el, p, r, box } of items) {
-        if (staged && el.closest('.cd3-reel-head')) continue; // the claim's ink is the stage's (Cd3Stage)
-        const top = box.getBoundingClientRect().top;
-        if (p) el.style.setProperty('--p', prog(top, h, p).toFixed(4));
-        if (r) el.style.setProperty('--r', prog(top, h, r).toFixed(4));
-      }
+      const live = items.filter(({ el }) => !(staged && el.closest('.cd3-reel-head'))); // the claim's ink is the stage's (Cd3Stage)
+      const tops = live.map(({ box }) => box.getBoundingClientRect().top);
+      live.forEach(({ el, p, r }, i) => {
+        if (p) set(el, '--p', prog(tops[i], h, p).toFixed(4));
+        if (r) set(el, '--r', prog(tops[i], h, r).toFixed(4));
+      });
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
     tick();

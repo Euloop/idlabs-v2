@@ -9,3 +9,6 @@ next-env.d.ts
 *.log
 safari-shots/
 __pycache__/
+
+# local-only audio, not licensed for the site (2026-12-05)
+public/assets/cd5/local/
