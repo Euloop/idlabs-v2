@@ -29,21 +29,61 @@ const STATIC: [number, number] = [550, 800]; // ms: the static through the long 
 const FLIP = 600 / DUR;
 const RES = 2;
 
-export default function Cd5Switch() {
+/* auto (/exp/cd-8, 2026-12-08, the user: the gallery plain, the set switched off through the glitch
+   before it comes in and on again once it is done): a selector; the set off while that element is on the
+   screen (AUTO_IN), on again when it isn't. Edge-triggered, so the switch still works by hand between
+   times; a change asked for mid-glitch is played as soon as the glitch ends. */
+const AUTO_IN = { top: 1.5, bottom: 0.55 }; // in while its top is above 1.5 screens (the glitch's flip comes 0.6s in, the page still moving) and its foot below 0.55
+
+export default function Cd5Switch({ auto }: { auto?: string } = {}) {
   const [tv, setTv] = useState(true);
   const cv = useRef<HTMLCanvasElement>(null);
   const busy = useRef(false);
+  const tvRef = useRef(true); // the set as it is now, for the auto switch's listeners
+  const want = useRef<boolean | null>(null); // what the auto switch asked for, if not yet played
 
   useEffect(() => () => { delete document.documentElement.dataset.tvOff; }, []);
 
-  const flip = () => {
+  const settle = () => {
+    if (want.current === null || busy.current) return;
+    if (want.current === tvRef.current) { want.current = null; return; }
+    flip(want.current);
+  };
+
+  useEffect(() => {
+    if (!auto) return;
+    let was: boolean | null = null, raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = document.querySelector(auto);
+      if (!el) return;
+      const r = el.getBoundingClientRect(), H = window.innerHeight;
+      const inside = r.top < H * AUTO_IN.top && r.bottom > H * AUTO_IN.bottom;
+      if (inside !== was) { was = inside; want.current = !inside; }
+      settle();
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    // the set comes up after load: try again then, in case the page was opened at the gallery
+    const mo = new MutationObserver(on);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tv-done'] });
+    on();
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); mo.disconnect(); cancelAnimationFrame(raf); };
+    // once: flip and settle work through refs, so the first render's are good for good
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
+
+  const flip = (target?: boolean) => {
     if (busy.current) return;
     const root = document.documentElement;
     if (!('tvDone' in root.dataset)) return;
-    const to = !tv;
+    const to = target ?? !tvRef.current;
+    if (target === undefined) want.current = null; // by hand: the auto switch waits for its next edge
     const set = () => {
       if (to) delete root.dataset.tvOff;
       else root.dataset.tvOff = '';
+      tvRef.current = to;
       setTv(to);
     };
     window.dispatchEvent(new CustomEvent('cd5-switch', { detail: { tv: to, ms: DUR } }));
@@ -125,6 +165,7 @@ export default function Cd5Switch() {
       if (t >= 1) {
         c.style.display = 'none';
         busy.current = false;
+        settle(); // a change the auto switch asked for meanwhile
         return;
       }
       requestAnimationFrame(tick);
@@ -146,7 +187,7 @@ export default function Cd5Switch() {
   return (
     <>
       <canvas ref={cv} className="tv-glitch" aria-hidden="true" />
-      <button type="button" className="tv-switch" aria-pressed={tv} onClick={flip}>
+      <button type="button" className="tv-switch" aria-pressed={tv} onClick={() => flip()}>
         {tv ? 'TV on' : 'TV off'}
       </button>
     </>

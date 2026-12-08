@@ -25,7 +25,8 @@ const UP = 850; // ms from load: the streak drawn out (cd5.css)
 
 // film: the set showing old film in place of the tube's own texture (/exp/cd-7: cd-6's grain, dust, hairs
 // and scratches, under the bulge so they bend with the picture)
-export default function Cd5Page({ film = false }: { film?: boolean }) {
+// plainGallery: the set switched off through its glitch for the gallery, on again after it (/exp/cd-8)
+export default function Cd5Page({ film = false, plainGallery = false }: { film?: boolean; plainGallery?: boolean }) {
   const [on, setOn] = useState(false);
   const pic = useRef<HTMLDivElement>(null);
 
@@ -82,9 +83,9 @@ export default function Cd5Page({ film = false }: { film?: boolean }) {
       <Cd5Tv tube={!film} roll={!film} glitch={film} />
       {film && <Cd6Film />}
       {/* the set's sound: switching on, then a projector running (Cd5Sound) */}
-      <Cd5Sound />
+      <Cd5Sound channel={!plainGallery} />
       {/* the set off and on: the plain site, through a black glitch (Cd5Switch) */}
-      <Cd5Switch />
+      <Cd5Switch auto={plainGallery ? '.cd3-work .cd3-reel-flat' : undefined} />
     </>
   );
 }
